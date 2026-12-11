@@ -1,0 +1,10 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pillow>=10.0
+numpy>=1.26,<2.0
+# Install a PyTorch build that matches your CPU/CUDA setup before this file.
+torch>=2.6.0
+transformers>=5.24.0
+accelerate>=1.2.0
+depth-anything-3 @ git+https://github.com/ByteDance-Seed/depth-anything-3.git
