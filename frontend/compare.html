@@ -24,11 +24,21 @@ function add(parent,tag,text=''){
  parent.append(el)
  return el
 }
+const snapshot=await fetch('/snapshot.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
 function card(title,url,query,file){
  const panel=add(main,'article')
  add(panel,'img').src=url
  const box=add(panel,'section')
  add(box,'h2',title)
+ const saved=snapshot[title]
+ if(saved && saved.query===query && !file){
+  const preview=add(box,'details')
+  preview.open=true
+  add(preview,'summary','Saved Qwen3-VL 4B · CPU · 320px · original prompt')
+  add(preview,'pre',saved.route)
+  add(preview,'pre',saved.direct)
+  add(preview,'small','Proposed tools only. Run comparison for specialist outputs.')
+ }
  const input=add(box,'textarea',query)
  input.rows=5
  const button=add(box,'button','Run comparison')

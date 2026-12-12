@@ -34,8 +34,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: test -s evals/cases.jsonl
       - run: python -m pip install -r backend/requirements.txt
+      - run: python -m evals.compare
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prompt-comparisons
+          path: comparisons/
       - run: python evals/evaluator.py evals/cases.jsonl --base-dir .
+        if: ${{ always() && hashFiles('evals/cases.jsonl') != '' }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}

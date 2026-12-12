@@ -1,5 +1,6 @@
 """Image-aware routing with bounded local tool calls."""
 import json
+import re
 import time
 from threading import Lock
 
@@ -28,6 +29,28 @@ def parse_route(raw):
                 ocr=data["ocr"], depth=data["depth"])
 
 
+def allocate(image, query):
+    decision = parse_route(_qwen_answer(image, ROUTE + query))
+    # Explicitly requested text and distance checks take precedence.
+    text = re.search(r"\b(ocr|read|transcribe|translate|text|signage|sign|brand|label|writing|address|make|model)\b|읽|간판|문자|글자|브랜드|상호|차종|번호판", query, re.I)
+    spatial = re.search(r"\b(depth|nearest|closest|farthest|farther|nearer|distance)\b|깊이|가까|가장 먼|거리", query, re.I)
+    locate = re.search(r"\b(segment|locate|mask|isolate|highlight|point to)\b|분할|마스크|위치|영역|찾아", query, re.I)
+    route = dict(decision)
+    if text:
+        route["ocr"] = True
+    elif re.search(r"\b(segment|recipe|describe|action|ingredients|toppings)\b|재료|요리|선수", query, re.I):
+        route["ocr"] = False
+    if spatial:
+        route["depth"] = True
+    if locate and not route["targets"]:
+        names = _qwen_answer(image, "List only the visible objects the user wants localized. "
+                             "Return comma-separated short English nouns without commentary. Request: " + query)
+        route["targets"] = list(dict.fromkeys(
+            name.strip() for name in names.split(",")
+            if re.fullmatch(r"[a-zA-Z][a-zA-Z -]{0,49}", name.strip())))[:6]
+    return {**route, "raw": decision}
+
+
 def compare(image, query, baseline=False):
     steps = []
 
@@ -45,7 +68,7 @@ def compare(image, query, baseline=False):
             row["ms"] = round(1000 * (time.perf_counter() - start))
 
     with LOCK:
-        route = run("router", QWEN_VL_ID, lambda: parse_route(_qwen_answer(image, ROUTE + query)))
+        route = run("router", QWEN_VL_ID, lambda: allocate(image, query))
         if baseline or not route:
             run("direct", QWEN_VL_ID, lambda: _qwen_answer(image, query))
         if not route:

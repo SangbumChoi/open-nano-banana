@@ -58,3 +58,28 @@ This downloads and executes local models, so the first run needs network access 
 - CI unit tests exercise planning, graph dependencies, failure propagation, and evaluation logic without downloading model weights. Use-case scoring is enabled when the project suite is added.
 
 See [the architecture and roadmap](docs/architecture.md) and [the evaluation case format](evals/README.md).
+
+## Compare prompts with local LLM routing
+
+Open [/compare.html](http://127.0.0.1:8000/compare.html) after starting uvicorn.
+Run one prompt, all ten, or upload another image. POST /compare accepts multipart
+image and query fields and an optional baseline=true for an independent answer.
+The original /run and /plan paths retain deterministic routing for regression comparisons.
+
+The router uses the same Qwen weights as the answer generator. Its raw JSON and
+effective choices are shown together. English and Korean request cues prioritize
+explicit text and distance requests and suppress OCR on common visual questions.
+An explicit localization request with no targets triggers a second target extraction.
+At most six concepts go to SAM 3. The final prompt includes boxes, OCR, relative
+depth where requested and failed tool names. Mask images remain available for inspection.
+A failed router falls back to a direct answer. No external lookups or image edits run.
+
+Run python -m evals.compare for per-case JSON in comparisons/. The manual GPU
+workflow uploads these reports, including failures. Ground truth is optional for
+comparison. The separate scored suite still uses evals/cases.jsonl.
+
+The saved preview uses Qwen3-VL-4B-Instruct on CPU with Transformers 4.57.3,
+long side capped at 320 pixels, greedy decoding and a batch of ten. It records
+the raw router output before the request rules and an independent direct answer
+(up to 90 generated tokens). These are ungraded model predictions. Proposed
+targets can come from the question itself and do not establish detection.

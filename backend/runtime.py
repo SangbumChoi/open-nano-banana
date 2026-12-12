@@ -28,9 +28,10 @@ def _load(model_key: str) -> Any:
     if model_key in _loaded:
         return _loaded[model_key]
     import torch
-    from transformers import AutoProcessor, Sam3Model, Qwen3VLForConditionalGeneration
+    from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
 
     if model_key == "regions":
+        from transformers import Sam3Model
         model = Sam3Model.from_pretrained(SAM3_ID, device_map="auto", torch_dtype="auto")
         processor = AutoProcessor.from_pretrained(SAM3_ID)
         _loaded[model_key] = (model, processor)
