@@ -32,8 +32,16 @@ def _load(model_key: str) -> Any:
 
     if model_key == "regions":
         from transformers import Sam3Model
-        model = Sam3Model.from_pretrained(SAM3_ID, device_map="auto", torch_dtype="auto")
-        processor = AutoProcessor.from_pretrained(SAM3_ID)
+        import os
+        from pathlib import Path
+        from dotenv import dotenv_values  # provided by uvicorn[standard]
+
+        token = os.getenv("HF_TOKEN")
+        env_file = Path.home() / ".env"
+        if not token and env_file.is_file():
+            token = dotenv_values(env_file, interpolate=False).get("HF_TOKEN")
+        model = Sam3Model.from_pretrained(SAM3_ID, token=token or None, device_map="auto", torch_dtype="auto")
+        processor = AutoProcessor.from_pretrained(SAM3_ID, token=token or None)
         _loaded[model_key] = (model, processor)
     elif model_key == "qwen_vl":
         model = Qwen3VLForConditionalGeneration.from_pretrained(
