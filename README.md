@@ -66,13 +66,11 @@ Run one prompt, all ten, or upload another image. POST /compare accepts multipar
 image and query fields and an optional baseline=true for an independent answer.
 The original /run and /plan paths retain deterministic routing for regression comparisons.
 
-The router uses the same Qwen weights as the answer generator. Its raw JSON and
-effective choices are shown together. English and Korean request cues prioritize
-explicit text and distance requests and suppress OCR on common visual questions.
-An explicit localization request with no targets triggers a second target extraction.
-At most six concepts go to SAM 3. The final prompt includes boxes, OCR, relative
-depth where requested and failed tool names. Mask images remain available for inspection.
-A failed router falls back to a direct answer. No external lookups or image edits run.
+The optional GGUF router infers intent and selects tools. A visual router
+takes over when the small model is unavailable or returns an invalid plan.
+The direct baseline runs independently when requested. Select the soccer card
+and run the example prompts sequentially to compare traces for one photo.
+Saved predictions on that card predate the new controller.
 
 Run python -m evals.compare for per-case JSON in comparisons/. The manual GPU
 workflow uploads these reports, including failures. Ground truth is optional for
@@ -93,21 +91,48 @@ the local Qwen/Qwen3-0.6B-GGUF file Qwen3-0.6B-Q8_0.gguf to enable text routing.
 Without this file or on inference failure the existing image-aware router runs.
 The legacy /plan and /run endpoints keep deterministic routing.
 
+Each live step records its input step IDs, reason, latency and intermediate
+output. The controller caps traces at 32 calls and applies at most one retry per
+operation. The LLM proposes the initial plan. Quality checks decide subsequent
+calls. Inspect actual calls separately from the proposed plan.
+
 ```mermaid
 flowchart TD
-    A[English request] --> B[Small language model]
-    B --> C[Explicit OCR and depth rules]
-    B -->|Unavailable| D[Visual router]
-    D --> C
-    C -->|Missing localization targets| E[Visual target extraction]
-    E --> F[Selected tools]
-    C --> F
-    F --> G[Check masks, scores, text and depth]
-    G -->|Empty OCR or weak masks, once| F
-    G --> H[Selected evidence and image]
-    H --> I[Final answer]
-    A --> J[Optional direct VLM baseline]
+    Q[Image and English request] --> R[Infer goal and tools]
+    R --> S[Segment instances]
+    R --> P[Human pose]
+    R --> D[Relative depth]
+    R --> O[OCR]
+    S -->|Weak or empty| V[Visual target refinement]
+    V --> S2[Segment again at lower threshold]
+    S2 --> M[Retain best valid masks]
+    S -->|Confident| M
+    P -->|No usable skeleton| C[Get person masks and crop boxes]
+    C --> P2[Estimate pose on crops]
+    M -->|Requested color change| E[Masked tint]
+    E -->|Weak change| E2[Reapply stronger tint to original]
+    D -->|Nonflat and requested| N[Approximate normals]
+    O -->|Blank| O2[Increase contrast and transcribe]
+    M --> A[Answer with evidence and warnings]
+    E --> A
+    E2 --> A
+    N --> A
+    D --> A
+    P --> A
+    P2 --> A
+    O --> A
+    O2 --> A
+    R -->|Plain question| A
 ```
+
+Install torchvision matching torch for COCO Keypoint R-CNN. Weights download on
+first use. Five joints with logits above 2 on one accepted person stop the pose
+retry. At most six crops are processed. Normals use the normalized 8-bit depth
+preview and screen-space gradients, with no camera calibration. Recolor applies
+to all confident masks for selected concepts. Specify a CSS color. This is a
+local tint, with no inpainting or object replacement. Verify the intermediate
+mask before using an edit. Weak edits and changes outside the mask are flagged.
+The retry keeps the same edit target. Errors remain visible for manual review.
 
 The original task lists are provisional. On these ten prompts the rules matched
 10/10 task sets after earlier tuning on the same prompts. The 0.6B model requested

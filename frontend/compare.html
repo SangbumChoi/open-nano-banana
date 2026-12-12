@@ -14,7 +14,7 @@ details img{width:120px;margin:4px}summary{cursor:pointer}h2{margin-top:0}strong
 <a href="/">← Task planner</a>
 <h1>Prompt comparison</h1>
 <p>English prompts · Text router when configured, visual fallback. Compare its direct response with the answer using tool outputs. Timings include model loading.</p>
-<button id="all">Run all prompts</button> <input type="file" accept="image/*" id="upload">
+<label><input type="checkbox" id="baseline"> Include independent VLM baseline</label> <button id="all">Run all prompts</button> <input type="file" accept="image/*" id="upload">
 <main></main>
 <script type="module">
 const main=document.querySelector('main'), jobs=[]
@@ -80,36 +80,55 @@ function card(title,url,query,file){
  const input=add(box,'textarea',query)
  input.rows=5
  const button=add(box,'button','Run comparison')
+ if(title==='soccer-training'){
+  for(const prompt of ['Describe the scene.', 'Show each player’s body keypoints.', 'Segment each ball.', 'Recolor all soccer balls blue.', 'Estimate surface normals.']){
+   const preset=add(box,'button',prompt)
+   preset.onclick=()=>{input.value=prompt;input.oninput()}
+  }
+ }
  const result=add(box,'div')
  async function run(){
   const prompt=input.value
-  result.textContent='Running…'
+  button.textContent='Running…'
   try{
    const data=new FormData()
    data.append('image',file || await (await fetch(url)).blob(),'photo')
    data.append('query',prompt)
-   data.append('baseline','true')
+   data.append('baseline',String(document.querySelector('#baseline').checked))
    const response=await fetch('/compare',{method:'POST',body:data})
    if(!response.ok) throw Error(await response.text())
    const rows=await response.json()
-   result.textContent=''
-   for(const {task,model,ms,output,error,status,attempt,review,accepted} of rows){
-    const d=add(result,'details')
+   button.textContent='Run comparison'
+    const history=add(result,'details')
+   history.open=true
+   add(history,'summary',prompt)
+   for(const {id,inputs,reason,concept,threshold,task,model,ms,output,error,status,attempt,review,accepted} of rows){
+    const d=add(history,'details')
     d.open=!task.startsWith('segment') || status==='error'
-    add(d,'summary',task+' · '+model+' · '+ms+' ms')
+    add(d,'summary','#'+id+' '+task+' · '+model+' · '+ms+' ms')
+    add(d,'p',(inputs.length?'From '+inputs.map(i=>'#'+i).join(', ')+' → ':'')+reason)
+    if(concept)add(d,'p',concept+' · threshold '+threshold)
+    if(!attempt && accepted!==undefined)add(d,'p',accepted?'Accepted':'Rejected')
     if(attempt)add(d,'p','Attempt '+attempt+(accepted?' · retained':' · discarded'))
     if(review)add(d,'strong','Needs review')
     if(status==='error'){add(d,'strong',error);continue}
     if(Array.isArray(output)) add(d,'p',output.length+' detections')
     for(const item of Array.isArray(output)?output:[output]){
-     const png=item.mask_png_base64 || item.depth_png_base64
-     if(png) add(d,'img').src='data:image/png;base64,'+png
+     const png=item.mask_png_base64 || item.depth_png_base64 || item.preview_base64
+     if(png){
+      const img=add(d,'img')
+      img.src='data:image/png;base64,'+png
+      img.style.width='100%'
+      const link=add(d,'a','Download PNG')
+      link.href=img.src
+      link.download=task+'.png'
+     }
      add(d,'pre',typeof item==='string'?item:JSON.stringify(item,(k,v)=>k.endsWith('base64')?undefined:v))
     }
    }
-  }catch(e){result.textContent=e.message}
+  }catch(e){add(result,'strong',e.message)}finally{button.textContent='Run comparison'}
  }
- input.oninput=()=>result.textContent=''
+ input.oninput=()=>{for(const d of result.querySelectorAll('details'))d.open=false}
  button.onclick=()=>batch([run])
  jobs.push(run)
 }
@@ -125,4 +144,3 @@ document.querySelector('#upload').onchange=e=>{
  if(f){card(f.name,URL.createObjectURL(f),'',f);main.lastChild.scrollIntoView()}
 }
 </script>
-
