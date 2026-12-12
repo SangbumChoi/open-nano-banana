@@ -62,4 +62,31 @@ async def run(query: str = Form(...), image: UploadFile = File(...)) -> dict[str
     }
 
 
+import json
+if __package__:
+    from .compare import compare
+else:
+    from compare import compare
+
+EVAL = Path(__file__).resolve().parents[1] / "evals"
+
+
+@app.get("/examples")
+def examples():
+    return json.loads((EVAL / "domain_examples.json").read_text(encoding="utf8"))["cases"]
+
+
+@app.post("/compare")
+def compare_prompt(query: str = Form(...), image: UploadFile = File(...),
+                   baseline: bool = Form(False)):
+    if not query.strip():
+        raise HTTPException(422, "Empty query")
+    try:
+        source = Image.open(image.file).convert("RGB")
+    except (OSError, ValueError):
+        raise HTTPException(400, "Invalid image")
+    return compare(source, query, baseline)
+
+
+app.mount("/photos", StaticFiles(directory=EVAL / "domain_images"), name="photos")
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "frontend", html=True), name="frontend")
