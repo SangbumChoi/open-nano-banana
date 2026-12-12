@@ -1,0 +1,70 @@
+{
+  "revision": "f157467ea509bc356ff9f61fd3c0d840eec5e04e",
+  "conditions": [
+    "rgb",
+    "grayscale"
+  ],
+  "load_s": 0.05442947199981063,
+  "forward_s": 17.694542873000046,
+  "detector": {
+    "480": "marker",
+    "512": "marker",
+    "640": "white spot"
+  },
+  "pixel": [
+    {
+      "scores": {
+        "marker": -0.4019695222377777,
+        "foreground ball": 0.23917189240455627,
+        "distant ball": 0.48262351751327515,
+        "white spot": -0.2383917272090912
+      },
+      "top": {
+        "480": "distant ball",
+        "512": "foreground ball",
+        "640": "foreground ball"
+      }
+    },
+    {
+      "scores": {
+        "marker": -0.6256071329116821,
+        "foreground ball": 0.4437289834022522,
+        "distant ball": 1.1008414030075073,
+        "white spot": -0.5845489501953125
+      },
+      "top": {
+        "480": "distant ball",
+        "512": "foreground ball",
+        "640": "foreground ball"
+      }
+    }
+  ],
+  "ijepa": [
+    {
+      "scores": {
+        "marker": -0.055157098919153214,
+        "foreground ball": 0.18069496750831604,
+        "distant ball": 0.10694670677185059,
+        "white spot": -0.0229459460824728
+      },
+      "top": {
+        "480": "foreground ball",
+        "512": "foreground ball",
+        "640": "foreground ball"
+      }
+    },
+    {
+      "scores": {
+        "marker": -0.09651569277048111,
+        "foreground ball": 0.03698361665010452,
+        "distant ball": -0.03169076144695282,
+        "white spot": -0.0950995534658432
+      },
+      "top": {
+        "480": "foreground ball",
+        "512": "foreground ball",
+        "640": "foreground ball"
+      }
+    }
+  ]
+}
