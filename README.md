@@ -1,2 +1,157 @@
 # open-nano-banana
-open library for mimic nano banana
+
+An open-source library for composing a small set of local vision models into useful image workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
+
+## Model strategy
+
+The first model profile keeps the pool small:
+
+| Role | Model | Why it is here |
+| --- | --- | --- |
+| Text-prompted object localization and segmentation | [SAM 3](https://huggingface.co/facebook/sam3) | One model returns boxes and masks for open-vocabulary concept prompts, avoiding separate detector and mask models. Meta reports a 2× gain over prior systems on its SA-Co promptable concept segmentation benchmark. |
+| Visual reasoning, OCR, and final answers | [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) | A single 4B VLM covers several language-guided tasks; the model card lists Apache-2.0 and describes OCR and spatial reasoning capabilities. |
+| Relative depth | [Depth Anything 3 Small](https://huggingface.co/depth-anything/DA3-SMALL) | An 80M-parameter model adds relative-depth estimates only for spatial queries. |
+
+These are starting candidates, not an assertion that every model is best for every use case. The use-case suite should show where each model helps, whether a composition beats a simpler path, and when a task should be removed. SAM 3 weights are gated by the model provider and use Meta's SAM License; users need to review and accept its terms before loading weights. The library does not redistribute model weights.
+
+### Unified-model candidate: SAMTok-v2
+
+[SAMTok-v2](https://github.com/Multimedia-Semantic-Analytics-Lab/SAMTok-v2) is a strong candidate for the next comparison: its 0.8B, 2B, and 4B variants combine referring segmentation, region captioning, dense grounded captioning, and VQA in one Qwen3.5-based checkpoint. The project reports that the 4B model is close to its Qwen3.5-4B backbone on general VQA while adding region and mask capabilities. It is Apache-2.0 and provides a separate SAMTok-v2 tokenizer for converting region tokens to masks.
+
+We keep it as a benchmark candidate rather than silently replacing the current adapters: SAMTok-v2 uses a different region-token interface and an additional tokenizer, while the current demo exposes SAM 3 box/mask outputs and Qwen3-VL answers. The benchmark should compare SAMTok-v2-4B (quality-oriented) and 0.8B (smallest footprint) against the current composition on the same contributed cases, recording task quality, latency, peak VRAM, and total resident parameters. If the unified model meets the quality and resource targets, it can become a selectable runtime profile and reduce duplicated model loading. Its upstream inference setup currently documents Transformers >=5.6 and CUDA-oriented dependencies, so CPU support and dependency compatibility should be checked before making it the default.
+
+## Run the API
+
+Python 3.10+ is required. Install a PyTorch build appropriate for the machine, then install the project dependencies:
+
+```bash
+pip install -r requirements.txt
+uvicorn backend.main:app --reload
+```
+
+The first model call downloads weights to the local Hugging Face cache. Inference runs locally. Endpoints:
+
+SAM 3 access is gated by Meta. After reviewing and accepting the model terms, authenticate locally with `hf auth login` before the first `/run` call. Keep the Hugging Face token out of source control.
+
+- `GET /health` — model loading state.
+- `GET /tasks` — task and model catalog.
+- `POST /plan` — multipart form field `query`; returns the selected task graph without loading weights.
+- `POST /run` — multipart form fields `query` and `image`; executes the graph and returns per-task outputs and timings.
+
+## Evaluation and CI
+
+The evaluation runner accepts a JSONL use-case suite maintained by project contributors. Each case pairs an image and query with its expected task set and measurable output checks. Supported checks include object-box IoU, mask IoU, OCR text, caption terms, relative-depth ordering, and a task-count budget. The repo intentionally ships no benchmark queries or expected answers yet; these should come from real use cases.
+
+Once `evals/cases.jsonl` is added, CI validates its schema. Model-free unit tests run on every pull request. The workflow also supports an opt-in real-model job on a self-hosted GPU runner; add an `HF_TOKEN` repository secret after accepting the gated SAM 3 terms. Real model evaluation can also run locally with:
+
+```bash
+python evals/evaluator.py evals/cases.jsonl --base-dir .
+```
+
+This downloads and executes local models, so the first run needs network access to the model host and sufficient RAM/VRAM. Store test images and masks under the repository or a documented local dataset path; do not put private user images in CI fixtures.
+
+## Current scope and limitations
+
+- The planner is a deterministic, inspectable first version; the task graph and model adapters are replaceable so a learned decision model can be evaluated later.
+- SAM 3 accepts short concept prompts; complex relational queries may need VLM planning or task decomposition.
+- Depth Anything 3 Small estimates relative depth, not metric distance.
+- CI unit tests exercise planning, graph dependencies, failure propagation, and evaluation logic without downloading model weights. Use-case scoring is enabled when the project suite is added.
+
+See [the architecture and roadmap](docs/architecture.md) and [the evaluation case format](evals/README.md).
+
+## Compare prompts with local LLM routing
+
+Open [/compare.html](http://127.0.0.1:8000/compare.html) after starting uvicorn.
+Run one prompt, all ten, or upload another image. POST /compare accepts multipart
+image and query fields and an optional baseline=true for an independent answer.
+The original /run and /plan paths retain deterministic routing for regression comparisons.
+
+The optional GGUF router infers intent and selects tools. A visual router
+takes over when the small model is unavailable or returns an invalid plan.
+The direct baseline runs independently when requested. Select the soccer card
+and run the example prompts sequentially to compare traces for one photo.
+Saved predictions on that card predate the new controller.
+
+Run python -m evals.compare for per-case JSON in comparisons/. The manual GPU
+workflow uploads these reports, including failures. Ground truth is optional for
+comparison. The separate scored suite still uses evals/cases.jsonl.
+
+The saved preview uses Qwen3-VL-4B-Instruct on CPU with Transformers 4.57.3,
+long side capped at 320 pixels, greedy decoding and a batch of ten. It records
+the raw router output before the request rules and an independent direct answer
+(up to 90 generated tokens). These are ungraded model predictions. Proposed
+targets can come from the question itself and do not establish detection.
+
+
+## English routing and intermediate review
+
+Open /compare.html for the ten original English prompts, router decisions, per-instance
+overlays and saved direct answers. Install llama-cpp-python and set ROUTER_GGUF to
+the local Qwen/Qwen3-0.6B-GGUF file Qwen3-0.6B-Q8_0.gguf to enable text routing.
+Without this file or on inference failure the existing image-aware router runs.
+The legacy /plan and /run endpoints keep deterministic routing.
+
+Each live step records its input step IDs, reason, latency and intermediate
+output. The controller caps traces at 32 calls and applies at most one retry per
+operation. The LLM proposes the initial plan. Quality checks decide subsequent
+calls. Inspect actual calls separately from the proposed plan.
+
+```mermaid
+flowchart TD
+    Q[Image and English request] --> R[Infer goal and tools]
+    R --> S[Segment instances]
+    R --> P[Human pose]
+    R --> D[Relative depth]
+    R --> O[OCR]
+    S -->|Weak or empty| V[Visual target refinement]
+    V --> S2[Segment again at lower threshold]
+    S2 --> M[Retain best valid masks]
+    S -->|Confident| M
+    P -->|No usable skeleton| C[Get person masks and crop boxes]
+    C --> P2[Estimate pose on crops]
+    M -->|Requested color change| E[Masked tint]
+    E -->|Weak change| E2[Reapply stronger tint to original]
+    D -->|Nonflat and requested| N[Approximate normals]
+    O -->|Blank| O2[Increase contrast and transcribe]
+    M --> A[Answer with evidence and warnings]
+    E --> A
+    E2 --> A
+    N --> A
+    D --> A
+    P --> A
+    P2 --> A
+    O --> A
+    O2 --> A
+    R -->|Plain question| A
+```
+
+Install torchvision matching torch for COCO Keypoint R-CNN. Weights download on
+first use. Five joints with logits above 2 on one accepted person stop the pose
+retry. At most six crops are processed. Normals use the normalized 8-bit depth
+preview and screen-space gradients, with no camera calibration. Recolor applies
+to all confident masks for selected concepts. Specify a CSS color. This is a
+local tint, with no inpainting or object replacement. Verify the intermediate
+mask before using an edit. Weak edits and changes outside the mask are flagged.
+The retry keeps the same edit target. Errors remain visible for manual review.
+
+The original task lists are provisional. On these ten prompts the rules matched
+10/10 task sets after earlier tuning on the same prompts. The 0.6B model requested
+OCR zero times and the raw 4B router requested it ten times. Three prompts expect
+OCR. The small model extracted cables missed by the visual router but also returned
+instruction fragments. Text routing saves a visual pass on explicit queries and
+adds a separate checkpoint. Visual grounding can recover implicit targets.
+A supervised multi-label classifier could reduce latency for stable tasks but
+needs held-out labels, especially depth and negative cases, and separate target extraction.
+No such classifier has been trained. Reproduce the raw comparison with python -m evals.routes.
+
+Live SAM 3 retries once at 0.25 instead of 0.35 if masks are absent, invalid or
+below 0.5 confidence. Retain the attempt with the highest valid score, breaking
+ties by instance count. Empty OCR gets one focused retry. Flat depth is flagged
+and excluded. Confidence does not measure accuracy.
+
+Saved masks are an independent fixed-class baseline. Run python -m evals.instances
+with the path to Kalray/yolov8n-seg yolov8n-seg.optimized.onnx using onnxruntime
+and opencv-python-headless. A 480px square input retries at 640 if no detection
+reaches 0.6. Review both attempts. Polygon previews approximate mask boundaries.
+The model mistakes the jewelry display for a book and cannot resolve cable runs.
+SAM 3 and DA3 have no saved results here. Use annotated masks to measure IoU.

@@ -1,0 +1,146 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt comparison</title>
+<style>
+body{max-width:1050px;margin:auto;padding:4vw;background:#10171c;color:#eef5fa;font:16px/1.5 system-ui}
+article{background:#1c262e;margin:20px 0;padding:22px;border-radius:16px;display:grid;grid-template-columns:26% 1fr;gap:22px}
+img,textarea{width:100%;border-radius:8px}textarea{box-sizing:border-box;background:#10171c;color:white;padding:12px;font:inherit}
+button,a{color:#7de9cb}button{background:#173833;border:1px solid;padding:9px 15px;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}section{min-width:0}
+details img{width:120px;margin:4px}summary{cursor:pointer}h2{margin-top:0}strong{color:#ffb49a}
+@media(max-width:620px){article{display:block}article>img{max-height:210px;object-fit:contain}}
+</style>
+<a href="/">← Task planner</a>
+<h1>Prompt comparison</h1>
+<p>English prompts · Text router when configured, visual fallback. Compare its direct response with the answer using tool outputs. Timings include model loading.</p>
+<label><input type="checkbox" id="baseline"> Include independent VLM baseline</label> <button id="all">Run all prompts</button> <input type="file" accept="image/*" id="upload">
+<main></main>
+<script type="module">
+const main=document.querySelector('main'), jobs=[]
+function add(parent,tag,text=''){
+ const el=document.createElement(tag)
+ el.textContent=text
+ parent.append(el)
+ return el
+}
+const snapshot=await fetch('/snapshot.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+const [routes,masks]=await Promise.all(['routes','instances'].map(async key=>(await fetch('/'+key+'.json')).json()))
+function card(title,url,query,file){
+ const panel=add(main,'article')
+ const left=add(panel,'div'); const photo=add(left,'img'); photo.src=url
+ const box=add(panel,'section')
+ add(box,'h2',title)
+ if(!file && routes[title]){
+  const {slm,ms,expected,rules,vlm}=routes[title]
+  add(box,'p','Expected · '+expected.join(' / ')+'   |   Rules · '+rules.join(' / '))
+  for(const [name,r] of [['0.6B · '+ms+' ms',slm],['4B visual',vlm]]){
+   add(box,'pre',name+' · '+(r.targets.join(', ')||'No targets')+' · OCR '+r.ocr+' · Depth '+r.depth)
+  }
+  add(left,'p','YOLOv8n · independent CPU preview · confidence only')
+  masks[title].forEach((rows,i)=>{
+   add(left,'b',(i?'640 retry':'480 first pass')+' · '+rows.length+' instances')
+   const canvas=add(left,'canvas')
+   canvas.style.width='100%'
+   const draw=(selected=-1)=>{
+    canvas.width=640
+    canvas.height=Math.round(640*photo.naturalHeight/photo.naturalWidth)
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(photo,0,0,640,canvas.height)
+    ctx.scale(1,canvas.height/640)
+    rows.forEach((r,j)=>{
+     if(selected>=0 && j!==selected)return
+     ctx.fillStyle='hsla('+j*137+',90%,55%,0.52)'
+     ctx.strokeStyle='white'
+     for(const path of r.paths){
+      ctx.beginPath()
+      for(const [x,y] of path)ctx.lineTo(x,y)
+      ctx.closePath()
+      ctx.fill();ctx.stroke()
+     }
+    })
+   }
+   photo.decode().then(()=>draw())
+   const select=add(left,'select')
+   select.style.maxWidth='100%'
+   add(select,'option','All masks')
+   rows.forEach((r,j)=>add(select,'option',(j+1)+' '+r.label+' · '+r.score+' · '+(r.area*100).toFixed(1)+'% area'))
+   select.onchange=()=>draw(select.selectedIndex-1)
+  })
+ }
+ const saved=snapshot[title]
+ if(saved && saved.query===query && !file){
+  const preview=add(box,'details')
+  preview.open=true
+  add(preview,'summary','Saved Qwen3-VL 4B · CPU · 320px · original prompt')
+  add(preview,'pre',saved.route)
+  add(preview,'pre',saved.direct)
+  add(preview,'small','Proposed tools only. Run comparison for specialist outputs.')
+ }
+ const input=add(box,'textarea',query)
+ input.rows=5
+ const button=add(box,'button','Run comparison')
+ if(title==='soccer-training'){
+  for(const prompt of ['Describe the scene.', 'Show each player’s body keypoints.', 'Segment each ball.', 'Recolor all soccer balls blue.', 'Estimate surface normals.']){
+   const preset=add(box,'button',prompt)
+   preset.onclick=()=>{input.value=prompt;input.oninput()}
+  }
+ }
+ const result=add(box,'div')
+ async function run(){
+  const prompt=input.value
+  button.textContent='Running…'
+  try{
+   const data=new FormData()
+   data.append('image',file || await (await fetch(url)).blob(),'photo')
+   data.append('query',prompt)
+   data.append('baseline',String(document.querySelector('#baseline').checked))
+   const response=await fetch('/compare',{method:'POST',body:data})
+   if(!response.ok) throw Error(await response.text())
+   const rows=await response.json()
+   button.textContent='Run comparison'
+    const history=add(result,'details')
+   history.open=true
+   add(history,'summary',prompt)
+   for(const {id,inputs,reason,concept,threshold,task,model,ms,output,error,status,attempt,review,accepted} of rows){
+    const d=add(history,'details')
+    d.open=!task.startsWith('segment') || status==='error'
+    add(d,'summary','#'+id+' '+task+' · '+model+' · '+ms+' ms')
+    add(d,'p',(inputs.length?'From '+inputs.map(i=>'#'+i).join(', ')+' → ':'')+reason)
+    if(concept)add(d,'p',concept+' · threshold '+threshold)
+    if(!attempt && accepted!==undefined)add(d,'p',accepted?'Accepted':'Rejected')
+    if(attempt)add(d,'p','Attempt '+attempt+(accepted?' · retained':' · discarded'))
+    if(review)add(d,'strong','Needs review')
+    if(status==='error'){add(d,'strong',error);continue}
+    if(Array.isArray(output)) add(d,'p',output.length+' detections')
+    for(const item of Array.isArray(output)?output:[output]){
+     const png=item.mask_png_base64 || item.depth_png_base64 || item.preview_base64
+     if(png){
+      const img=add(d,'img')
+      img.src='data:image/png;base64,'+png
+      img.style.width='100%'
+      const link=add(d,'a','Download PNG')
+      link.href=img.src
+      link.download=task+'.png'
+     }
+     add(d,'pre',typeof item==='string'?item:JSON.stringify(item,(k,v)=>k.endsWith('base64')?undefined:v))
+    }
+   }
+  }catch(e){add(result,'strong',e.message)}finally{button.textContent='Run comparison'}
+ }
+ input.oninput=()=>{for(const d of result.querySelectorAll('details'))d.open=false}
+ button.onclick=()=>batch([run])
+ jobs.push(run)
+}
+async function batch(list){
+ const controls=document.querySelectorAll('button,input,textarea')
+ controls.forEach(x=>x.disabled=true)
+ try{for(const job of list)await job()}finally{controls.forEach(x=>x.disabled=false)}
+}
+for(const c of await (await fetch('/examples')).json())card(c.id,'/photos/'+c.image.split('/').pop(),c.query)
+document.querySelector('#all').onclick=()=>batch(jobs)
+document.querySelector('#upload').onchange=e=>{
+ const f=e.target.files[0]
+ if(f){card(f.name,URL.createObjectURL(f),'',f);main.lastChild.scrollIntoView()}
+}
+</script>

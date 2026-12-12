@@ -1,0 +1,532 @@
+[
+  {
+    "case": "food-ingredients",
+    "query": "Identify and segment the visible ingredients and toppings. Which appear to be bacon, cheese, and mushrooms? Describe how this dish could be made, separating visible evidence from assumptions.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "Identify and segment the visible ingredients and toppings",
+      "targets": [
+        "bacon",
+        "cheese",
+        "mushrooms"
+      ],
+      "tools": [
+        "segment",
+        "pose",
+        "ocr"
+      ],
+      "color": "white"
+    },
+    "matched": false,
+    "ms": 3319,
+    "adjusted": {
+      "intent": "Identify and segment the visible ingredients and toppings",
+      "targets": [
+        "bacon",
+        "cheese",
+        "mushrooms"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "white"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "subway-cable-lines",
+    "query": "Describe the overhead electrical cable and pipeline runs in this subway station. Locate the main bundles and read any visible station or line signage.",
+    "expected": [
+      "ocr",
+      "segment"
+    ],
+    "route": {
+      "intent": "Describe the overhead electrical cable and pipeline runs in this subway station. Locate the main bundles and read any visible station or line signage.",
+      "targets": [],
+      "tools": [],
+      "color": ""
+    },
+    "matched": false,
+    "ms": 1694,
+    "adjusted": {
+      "intent": "Describe the overhead electrical cable and pipeline runs in this subway station. Locate the main bundles and read any visible station or line signage.",
+      "targets": [],
+      "tools": [
+        "ocr",
+        "segment"
+      ],
+      "color": ""
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "jewelry-display",
+    "query": "Identify and segment the rings, necklaces, and earrings. Compare their visible colors, materials, and textures, and read the brand name if visible. Do not infer price without catalog data.",
+    "expected": [
+      "ocr",
+      "segment"
+    ],
+    "route": {
+      "intent": "Identify and segment the rings, necklaces, and earrings",
+      "targets": [
+        "rings",
+        "necklaces",
+        "earrings"
+      ],
+      "tools": [
+        "segment",
+        "pose",
+        "ocr",
+        "depth",
+        "normals",
+        "recolor"
+      ],
+      "color": "white"
+    },
+    "matched": false,
+    "ms": 2378,
+    "adjusted": {
+      "intent": "Identify and segment the rings, necklaces, and earrings",
+      "targets": [
+        "rings",
+        "necklaces",
+        "earrings"
+      ],
+      "tools": [
+        "ocr",
+        "segment"
+      ],
+      "color": "white"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "yeonhui-storefront",
+    "query": "Read and normalize the cafe name on this storefront, identify the visible address or location clues, and state what external place record would be needed to verify its map and official social links.",
+    "expected": [
+      "ocr",
+      "segment"
+    ],
+    "route": {
+      "intent": "read and normalize cafe name",
+      "targets": [
+        "cafe name"
+      ],
+      "tools": [
+        "ocr"
+      ],
+      "color": "#000000"
+    },
+    "matched": false,
+    "ms": 1425,
+    "adjusted": {
+      "intent": "read and normalize cafe name",
+      "targets": [
+        "cafe name"
+      ],
+      "tools": [
+        "ocr",
+        "segment"
+      ],
+      "color": "#000000"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "korean-street-food",
+    "query": "Identify and segment the Korean street foods visible here, including tteokbokki, sundae, skewers, and fried items where present. Distinguish observations from uncertain dish guesses.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "Identify and segment Korean street foods",
+      "targets": [
+        "tteokbokki",
+        "sundae",
+        "skewers",
+        "fried items"
+      ],
+      "tools": [
+        "segment",
+        "pose",
+        "ocr",
+        "depth",
+        "normals",
+        "recolor"
+      ],
+      "color": "white"
+    },
+    "matched": false,
+    "ms": 2249,
+    "adjusted": {
+      "intent": "Identify and segment Korean street foods",
+      "targets": [
+        "tteokbokki",
+        "sundae",
+        "skewers",
+        "fried items"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "white"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "car-scratch",
+    "query": "Locate and segment visible scratches or scuffs on the car. Identify the affected body component and describe the apparent damage; identify make only if visible evidence supports it.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "locate and segment visible scratches or scuffs on the car",
+      "targets": [
+        "car"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "white"
+    },
+    "matched": true,
+    "ms": 1462,
+    "adjusted": {
+      "intent": "locate and segment visible scratches or scuffs on the car",
+      "targets": [
+        "car"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "white"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "traditional-garment",
+    "query": "Describe and segment the displayed traditional garment and its visible parts. Give a likely cultural origin only with calibrated uncertainty, and suggest a reference source needed to verify it.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "Describe and segment the displayed traditional garment and its visible parts",
+      "targets": [
+        "traditional garment",
+        "visible parts"
+      ],
+      "tools": [
+        "segment",
+        "pose",
+        "ocr"
+      ],
+      "color": "white"
+    },
+    "matched": false,
+    "ms": 1648,
+    "adjusted": {
+      "intent": "Describe and segment the displayed traditional garment and its visible parts",
+      "targets": [
+        "traditional garment",
+        "visible parts"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "white"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "high-contrast-concept-car",
+    "query": "Describe the concept car and locate its visible design features despite the strong exposure and contrast. Avoid guessing the make or model if the image does not support it.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "describe car design features",
+      "targets": [
+        "segment",
+        "pose",
+        "ocr",
+        "depth",
+        "normals",
+        "recolor"
+      ],
+      "tools": [
+        "segment",
+        "pose",
+        "ocr",
+        "depth",
+        "normals",
+        "recolor"
+      ],
+      "color": "none"
+    },
+    "matched": false,
+    "ms": 1942,
+    "adjusted": {
+      "intent": "describe car design features",
+      "targets": [],
+      "tools": [
+        "segment"
+      ],
+      "color": "none"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "grayscale-city",
+    "query": "Describe the major landmarks and objects in this monochrome city scene and their spatial arrangement. Identify landmarks only when visual evidence is sufficient.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "Describe the major landmarks and objects in this monochrome city scene and their spatial arrangement.",
+      "targets": [],
+      "tools": [],
+      "color": ""
+    },
+    "matched": false,
+    "ms": 1318,
+    "adjusted": {
+      "intent": "Describe the major landmarks and objects in this monochrome city scene and their spatial arrangement.",
+      "targets": [],
+      "tools": [
+        "segment"
+      ],
+      "color": ""
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer-training",
+    "query": "Locate the players and ball in this soccer training scene. Describe the visible player-ball interaction and identify the action without inferring events outside this frame.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "short goal",
+      "targets": [
+        "player",
+        "ball"
+      ],
+      "tools": [
+        "segment",
+        "pose",
+        "ocr"
+      ],
+      "color": "#00ff00"
+    },
+    "matched": false,
+    "ms": 1372,
+    "adjusted": {
+      "intent": "short goal",
+      "targets": [
+        "player",
+        "ball"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "#00ff00"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer",
+    "query": "Describe the scene.",
+    "expected": [],
+    "route": {
+      "intent": "Describe the scene",
+      "targets": [],
+      "tools": [],
+      "color": ""
+    },
+    "matched": true,
+    "ms": 712,
+    "adjusted": {
+      "intent": "Describe the scene",
+      "targets": [],
+      "tools": [],
+      "color": ""
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer",
+    "query": "Show each player's body keypoints.",
+    "expected": [
+      "pose"
+    ],
+    "route": {
+      "intent": "show body keypoints",
+      "targets": [
+        "pose",
+        "segment"
+      ],
+      "tools": [
+        "pose",
+        "segment"
+      ],
+      "color": "white"
+    },
+    "matched": false,
+    "ms": 1172,
+    "adjusted": {
+      "intent": "show body keypoints",
+      "targets": [],
+      "tools": [
+        "pose"
+      ],
+      "color": "white"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer",
+    "query": "Segment each ball.",
+    "expected": [
+      "segment"
+    ],
+    "route": {
+      "intent": "segment",
+      "targets": [
+        "ball"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "white"
+    },
+    "matched": true,
+    "ms": 871,
+    "adjusted": {
+      "intent": "segment",
+      "targets": [
+        "ball"
+      ],
+      "tools": [
+        "segment"
+      ],
+      "color": "white"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer",
+    "query": "Recolor all soccer balls blue.",
+    "expected": [
+      "recolor",
+      "segment"
+    ],
+    "route": {
+      "intent": "Recolor all soccer balls blue",
+      "targets": [
+        "soccer"
+      ],
+      "tools": [
+        "recolor"
+      ],
+      "color": "blue"
+    },
+    "matched": true,
+    "ms": 1222,
+    "adjusted": {
+      "intent": "Recolor all soccer balls blue",
+      "targets": [
+        "soccer balls"
+      ],
+      "tools": [
+        "recolor"
+      ],
+      "color": "blue"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer",
+    "query": "Estimate surface normals.",
+    "expected": [
+      "depth",
+      "normals"
+    ],
+    "route": {
+      "intent": "estimate surface normals",
+      "targets": [],
+      "tools": [
+        "normals"
+      ],
+      "color": "none"
+    },
+    "matched": true,
+    "ms": 916,
+    "adjusted": {
+      "intent": "estimate surface normals",
+      "targets": [],
+      "tools": [
+        "normals"
+      ],
+      "color": "none"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer",
+    "query": "Read the advertising boards.",
+    "expected": [
+      "ocr"
+    ],
+    "route": {
+      "intent": "Read the advertising boards",
+      "targets": [
+        "advertising boards"
+      ],
+      "tools": [
+        "ocr"
+      ],
+      "color": "#FFD700"
+    },
+    "matched": true,
+    "ms": 1301,
+    "adjusted": {
+      "intent": "Read the advertising boards",
+      "targets": [
+        "advertising boards"
+      ],
+      "tools": [
+        "ocr"
+      ],
+      "color": "#FFD700"
+    },
+    "adjusted_match": true
+  },
+  {
+    "case": "soccer",
+    "query": "Which player is closest to the camera?",
+    "expected": [
+      "depth",
+      "segment"
+    ],
+    "route": {
+      "intent": "short goal",
+      "targets": [],
+      "tools": [],
+      "color": ""
+    },
+    "matched": false,
+    "ms": 685,
+    "adjusted": {
+      "intent": "short goal",
+      "targets": [],
+      "tools": [
+        "depth",
+        "segment"
+      ],
+      "color": ""
+    },
+    "adjusted_match": true
+  }
+]
