@@ -1,0 +1,272 @@
+{
+  "food-ingredients": {
+    "slm": {
+      "targets": [
+        "bacon",
+        "cheese",
+        "mushrooms"
+      ],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 2212,
+    "rules": [
+      "regions",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [
+        "bacon",
+        "mushrooms",
+        "cheese"
+      ],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "subway-cable-lines": {
+    "slm": {
+      "targets": [
+        "overhead electrical cable",
+        "pipeline runs",
+        "main bundles",
+        "station or line signage"
+      ],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 1671,
+    "rules": [
+      "regions",
+      "ocr",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "ocr",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "jewelry-display": {
+    "slm": {
+      "targets": [
+        "rings",
+        "necklaces",
+        "earrings"
+      ],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 1153,
+    "rules": [
+      "regions",
+      "ocr",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "ocr",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [
+        "ring",
+        "necklace",
+        "earring"
+      ],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "yeonhui-storefront": {
+    "slm": {
+      "targets": [],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 823,
+    "rules": [
+      "regions",
+      "ocr",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "ocr",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "korean-street-food": {
+    "slm": {
+      "targets": [
+        "tteokbokki",
+        "sundae",
+        "skewers",
+        "fried items"
+      ],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 1510,
+    "rules": [
+      "regions",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [
+        "tteokbokki",
+        "sundae",
+        "skewers",
+        "fried items"
+      ],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "car-scratch": {
+    "slm": {
+      "targets": [
+        "visible scratches or scuffs on the car",
+        "affected body component",
+        "describe the apparent damage",
+        "make only if visible evidence supports"
+      ],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 2223,
+    "rules": [
+      "regions",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [
+        "scratches",
+        "scuffs"
+      ],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "traditional-garment": {
+    "slm": {
+      "targets": [
+        "traditional garment",
+        "visible parts"
+      ],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 1184,
+    "rules": [
+      "regions",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [
+        "fringed garment",
+        "red shirt",
+        "beaded strap",
+        "wooden tool",
+        "hanging tool"
+      ],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "high-contrast-concept-car": {
+    "slm": {
+      "targets": [],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 734,
+    "rules": [
+      "regions",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "grayscale-city": {
+    "slm": {
+      "targets": [],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 896,
+    "rules": [
+      "regions",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [],
+      "ocr": true,
+      "depth": false
+    }
+  },
+  "soccer-training": {
+    "slm": {
+      "targets": [
+        "player",
+        "ball"
+      ],
+      "ocr": false,
+      "depth": false
+    },
+    "ms": 1025,
+    "rules": [
+      "regions",
+      "caption"
+    ],
+    "expected": [
+      "regions",
+      "caption"
+    ],
+    "vlm": {
+      "targets": [
+        "player",
+        "ball"
+      ],
+      "ocr": true,
+      "depth": false
+    }
+  }
+}

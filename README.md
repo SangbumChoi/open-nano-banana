@@ -83,3 +83,50 @@ long side capped at 320 pixels, greedy decoding and a batch of ten. It records
 the raw router output before the request rules and an independent direct answer
 (up to 90 generated tokens). These are ungraded model predictions. Proposed
 targets can come from the question itself and do not establish detection.
+
+
+## English routing and intermediate review
+
+Open /compare.html for the ten original English prompts, router decisions, per-instance
+overlays and saved direct answers. Install llama-cpp-python and set ROUTER_GGUF to
+the local Qwen/Qwen3-0.6B-GGUF file Qwen3-0.6B-Q8_0.gguf to enable text routing.
+Without this file or on inference failure the existing image-aware router runs.
+The legacy /plan and /run endpoints keep deterministic routing.
+
+```mermaid
+flowchart TD
+    A[English request] --> B[Small language model]
+    B --> C[Explicit OCR and depth rules]
+    B -->|Unavailable| D[Visual router]
+    D --> C
+    C -->|Missing localization targets| E[Visual target extraction]
+    E --> F[Selected tools]
+    C --> F
+    F --> G[Check masks, scores, text and depth]
+    G -->|Empty OCR or weak masks, once| F
+    G --> H[Selected evidence and image]
+    H --> I[Final answer]
+    A --> J[Optional direct VLM baseline]
+```
+
+The original task lists are provisional. On these ten prompts the rules matched
+10/10 task sets after earlier tuning on the same prompts. The 0.6B model requested
+OCR zero times and the raw 4B router requested it ten times. Three prompts expect
+OCR. The small model extracted cables missed by the visual router but also returned
+instruction fragments. Text routing saves a visual pass on explicit queries and
+adds a separate checkpoint. Visual grounding can recover implicit targets.
+A supervised multi-label classifier could reduce latency for stable tasks but
+needs held-out labels, especially depth and negative cases, and separate target extraction.
+No such classifier has been trained. Reproduce the raw comparison with python -m evals.routes.
+
+Live SAM 3 retries once at 0.25 instead of 0.35 if masks are absent, invalid or
+below 0.5 confidence. Retain the attempt with the highest valid score, breaking
+ties by instance count. Empty OCR gets one focused retry. Flat depth is flagged
+and excluded. Confidence does not measure accuracy.
+
+Saved masks are an independent fixed-class baseline. Run python -m evals.instances
+with the path to Kalray/yolov8n-seg yolov8n-seg.optimized.onnx using onnxruntime
+and opencv-python-headless. A 480px square input retries at 640 if no detection
+reaches 0.6. Review both attempts. Polygon previews approximate mask boundaries.
+The model mistakes the jewelry display for a book and cannot resolve cable runs.
+SAM 3 and DA3 have no saved results here. Use annotated masks to measure IoU.

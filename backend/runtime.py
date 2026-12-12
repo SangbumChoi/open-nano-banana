@@ -58,7 +58,7 @@ def _png_data(image: Image.Image) -> str:
 def _call_regions(image: Image.Image, query: str, upstream: dict[str, Any]) -> list[dict[str, Any]]:
     import torch
     model, processor = _load("regions")
-    text = target_phrase(query) or query.strip()
+    text = upstream.get("concept") or target_phrase(query) or query.strip()
     if any("\uac00" <= char <= "\ud7a3" for char in text):
         text = _qwen_answer(image, "Translate the user's visual target into a short English noun phrase "
                             "(1 to 5 words) for object localization. Return only that phrase. "
@@ -67,7 +67,7 @@ def _call_regions(image: Image.Image, query: str, upstream: dict[str, Any]) -> l
     with torch.inference_mode():
         outputs = model(**inputs)
     post = processor.post_process_instance_segmentation(
-        outputs, threshold=0.35, mask_threshold=0.5,
+        outputs, threshold=upstream.get("threshold", 0.35), mask_threshold=0.5,
         target_sizes=inputs.get("original_sizes").tolist())[0]
     rows = []
     for mask, box, score in zip(post["masks"], post["boxes"], post["scores"]):
@@ -183,3 +183,4 @@ def execute_plan(image: Image.Image, query: str, plan: list[TaskNode],
 
 def loaded_models() -> list[str]:
     return sorted(_loaded)
+

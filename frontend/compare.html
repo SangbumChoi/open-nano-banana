@@ -13,7 +13,7 @@ details img{width:120px;margin:4px}summary{cursor:pointer}h2{margin-top:0}strong
 </style>
 <a href="/">← Task planner</a>
 <h1>Prompt comparison</h1>
-<p>Qwen3-VL 4B selects tools from the image and prompt. Compare its direct response with the answer using tool outputs. Timings include model loading.</p>
+<p>English prompts · Text router when configured, visual fallback. Compare its direct response with the answer using tool outputs. Timings include model loading.</p>
 <button id="all">Run all prompts</button> <input type="file" accept="image/*" id="upload">
 <main></main>
 <script type="module">
@@ -25,11 +25,49 @@ function add(parent,tag,text=''){
  return el
 }
 const snapshot=await fetch('/snapshot.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+const [routes,masks]=await Promise.all(['routes','instances'].map(async key=>(await fetch('/'+key+'.json')).json()))
 function card(title,url,query,file){
  const panel=add(main,'article')
- add(panel,'img').src=url
+ const left=add(panel,'div'); const photo=add(left,'img'); photo.src=url
  const box=add(panel,'section')
  add(box,'h2',title)
+ if(!file && routes[title]){
+  const {slm,ms,expected,rules,vlm}=routes[title]
+  add(box,'p','Expected · '+expected.join(' / ')+'   |   Rules · '+rules.join(' / '))
+  for(const [name,r] of [['0.6B · '+ms+' ms',slm],['4B visual',vlm]]){
+   add(box,'pre',name+' · '+(r.targets.join(', ')||'No targets')+' · OCR '+r.ocr+' · Depth '+r.depth)
+  }
+  add(left,'p','YOLOv8n · independent CPU preview · confidence only')
+  masks[title].forEach((rows,i)=>{
+   add(left,'b',(i?'640 retry':'480 first pass')+' · '+rows.length+' instances')
+   const canvas=add(left,'canvas')
+   canvas.style.width='100%'
+   const draw=(selected=-1)=>{
+    canvas.width=640
+    canvas.height=Math.round(640*photo.naturalHeight/photo.naturalWidth)
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(photo,0,0,640,canvas.height)
+    ctx.scale(1,canvas.height/640)
+    rows.forEach((r,j)=>{
+     if(selected>=0 && j!==selected)return
+     ctx.fillStyle='hsla('+j*137+',90%,55%,0.52)'
+     ctx.strokeStyle='white'
+     for(const path of r.paths){
+      ctx.beginPath()
+      for(const [x,y] of path)ctx.lineTo(x,y)
+      ctx.closePath()
+      ctx.fill();ctx.stroke()
+     }
+    })
+   }
+   photo.decode().then(()=>draw())
+   const select=add(left,'select')
+   select.style.maxWidth='100%'
+   add(select,'option','All masks')
+   rows.forEach((r,j)=>add(select,'option',(j+1)+' '+r.label+' · '+r.score+' · '+(r.area*100).toFixed(1)+'% area'))
+   select.onchange=()=>draw(select.selectedIndex-1)
+  })
+ }
  const saved=snapshot[title]
  if(saved && saved.query===query && !file){
   const preview=add(box,'details')
@@ -55,10 +93,12 @@ function card(title,url,query,file){
    if(!response.ok) throw Error(await response.text())
    const rows=await response.json()
    result.textContent=''
-   for(const {task,model,ms,output,error,status} of rows){
+   for(const {task,model,ms,output,error,status,attempt,review,accepted} of rows){
     const d=add(result,'details')
     d.open=!task.startsWith('segment') || status==='error'
     add(d,'summary',task+' · '+model+' · '+ms+' ms')
+    if(attempt)add(d,'p','Attempt '+attempt+(accepted?' · retained':' · discarded'))
+    if(review)add(d,'strong','Needs review')
     if(status==='error'){add(d,'strong',error);continue}
     if(Array.isArray(output)) add(d,'p',output.length+' detections')
     for(const item of Array.isArray(output)?output:[output]){
@@ -85,3 +125,4 @@ document.querySelector('#upload').onchange=e=>{
  if(f){card(f.name,URL.createObjectURL(f),'',f);main.lastChild.scrollIntoView()}
 }
 </script>
+
