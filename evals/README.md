@@ -55,3 +55,5 @@ python evals/evaluator.py evals/cases.jsonl --base-dir .
 ```
 
 Keep personal or confidential images out of committed CI fixtures. Add a data-source and license note when a case uses externally sourced material.
+
+The current user-provided photo inputs and task prompts are in `domain_images/` and `domain_examples.json`. This is an input-only comparison set: `checks_pending` names the annotations still needed before numeric quality scores are meaningful. Keep the original photos in this folder; do not include personal or externally sourced images without contributor authorization and a license/source note. External lookups (maps, prices, social profiles) require frozen reference records to make results reproducible.

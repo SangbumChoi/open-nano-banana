@@ -33,7 +33,10 @@ _SEGMENT = re.compile(r"\b(segment|segmentation|mask|isolate|cut out|extract the
 _OCR = re.compile(r"\b(read|ocr|text|label|sign|license plate|translate)\b|읽|문자|글자|텍스트|라벨|간판|표지판", re.I)
 _SPATIAL = re.compile(r"\b(nearest|closest|farthest|furthest|depth|distance|nearer|farther|in front of|behind)\b|가장 가까|가까운|가장 먼|깊이|거리|앞에|뒤에", re.I)
 _GROUND = re.compile(r"\b(find|locate|detect|identify|where|point to|which|select|highlight|around)\b|찾아|어디|가리켜|검출|선택|표시", re.I)
-_CAPTION = re.compile(r"\b(describe|caption|summari[sz]e|what is in|what's in|what do you see)\b|설명|묘사|무엇|뭐가", re.I)
+_CAPTION = re.compile(
+    r"\b(describe|caption|summari[sz]e|what is in|what's in|what do you see|"
+    r"identify|classify|compare|explain|how to|how is)\b|"
+    r"설명|묘사|무엇|뭐가|어떤|비교|분류|정체|어떻게", re.I)
 _TARGET = re.compile(
     r"\b(?:nearest|closest|farthest|furthest)\s+(?:the\s+)?([a-z][a-z-]*)"
     r"|\b(?:segment|mask|isolate|find|locate|detect|identify|select|point to|around|show|highlight|where is)"
@@ -94,6 +97,8 @@ def plan_query(query: str) -> list[TaskNode]:
         tasks.append("ocr")
     if wants_depth:
         tasks.append("synthesis")
+    if _CAPTION.search(q):
+        tasks.append("caption")
     if not tasks:
         tasks = ["caption"]
 
