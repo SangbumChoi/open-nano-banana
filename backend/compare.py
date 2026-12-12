@@ -4,10 +4,10 @@ import os
 import math
 from PIL import ImageOps
 if __package__:
-    from .router import decide
+    from .router import decide, constrain
     from .vision_tools import decode, normals, pose, recolor
 else:
-    from router import decide
+    from router import decide, constrain
     from vision_tools import decode, normals, pose, recolor
 import re
 import time
@@ -129,7 +129,8 @@ def compare(image, query, baseline=False):
             if not baseline:
                 call("direct", QWEN_VL_ID, "Routing unavailable", lambda: _qwen_answer(image, query))
             return steps
-        route = router["output"]
+        route = constrain(query, router["output"])
+        router["output"]["constrained"] = route
         tools = set(route["tools"])
         targets = route["targets"]
         if "recolor" in tools and not re.search(

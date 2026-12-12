@@ -43,3 +43,37 @@ def decide(instruction):
     prompt = (f"<|im_start|>user\n{instruction}<|im_end|>\n"
               "<|im_start|>assistant\n<think>\n\n</think>\n\n")
     return model()(prompt, max_tokens=190, temperature=0, grammar=grammar)["choices"][0]["text"]
+
+
+def constrain(query, route):
+    """Gate costly actions on explicit English evidence while retaining model targets."""
+    import re
+    q = query.lower()
+    def asks(pattern):
+        return bool(re.search(r"\b(?:" + pattern + r")\b", q))
+    tools = set(route["tools"])
+    cues = {
+        "ocr": "read|transcribe|translate|ocr|signage|brand name|inscription|writing",
+        "pose": "keypoints?|key points?|posture|poses?|joints?|skeleton|body landmarks",
+        "depth": "depth|closest|nearest|farthest|distance|nearer|farther|in front of|behind",
+        "normals": "normal maps?|surface normals?",
+        "recolor": "recolou?r|paint|tint|dye|change (?:the )?colou?r",
+    }
+    for name, pattern in cues.items():
+        if asks(pattern):
+            tools.add(name)
+        elif name in ("pose", "depth", "normals", "recolor") or len(tools) > 2:
+            tools.discard(name)
+    if not asks(cues["ocr"]) and asks("segment|locate|describe|identify"):
+        tools.discard("ocr")
+    if asks("segment|mask|locate|isolate|highlight|closest|nearest|farthest|identify"):
+        tools.add("segment")
+    elif "pose" in tools or "ocr" in tools:
+        tools.discard("segment")
+    targets = [t for t in route["targets"] if t.lower() not in {*cues, "segment"}]
+    if "recolor" in tools:
+        match = re.search(r"recolou?r (?:all |the )?([a-z -]+?) (?:to )?([a-z]+)[.!?]?$", q)
+        if match:
+            targets = [match[1]]
+            route = dict(route, color=match[2])
+    return dict(route, tools=sorted(tools), targets=targets)
