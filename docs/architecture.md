@@ -26,6 +26,12 @@ The planner should select a minimal task set. The executor validates dependencie
 
 The pool is deliberately short. It is a set of candidates, not a fixed truth: evaluate the user's real image/query cases and compare full composition with simpler runs. Keep a model only when it improves a relevant quality metric enough to justify its latency and memory cost.
 
+### Unified-model candidate: SAMTok-v2
+
+SAMTok-v2 should be included in the next model comparison as a unified alternative to the SAM 3 + Qwen VLM path. Its 0.8B, 2B, and 4B variants combine referring segmentation, region captioning, dense grounded captioning, and VQA; the official implementation uses a separate tokenizer to decode generated region tokens into masks. The upstream project is Apache-2.0 and documents inference through Transformers, but its tokenizer, submodule, and CUDA-oriented setup add integration and deployment requirements.
+
+Do not replace the current adapters based only on paper scores. Benchmark SAMTok-v2-0.8B and -4B against the current composition on the same domain examples, including task quality, latency, peak VRAM, total resident parameters, and CPU feasibility. Keep the current model profile available until those results establish whether the unified model's quality/resource trade-off fits the use cases.
+
 ## Task contracts
 
 Each task should declare a stable name, model identifier, input contract, output schema, dependencies, and resource/license metadata. Spatial outputs use pixel-coordinate `xyxy` boxes and record the source image dimensions. Masks are returned as lossless PNG data in the API and compared against annotated masks in evaluation.

@@ -14,6 +14,12 @@ The first model profile keeps the pool small:
 
 These are starting candidates, not an assertion that every model is best for every use case. The use-case suite should show where each model helps, whether a composition beats a simpler path, and when a task should be removed. SAM 3 weights are gated by the model provider and use Meta's SAM License; users need to review and accept its terms before loading weights. The library does not redistribute model weights.
 
+### Unified-model candidate: SAMTok-v2
+
+[SAMTok-v2](https://github.com/Multimedia-Semantic-Analytics-Lab/SAMTok-v2) is a strong candidate for the next comparison: its 0.8B, 2B, and 4B variants combine referring segmentation, region captioning, dense grounded captioning, and VQA in one Qwen3.5-based checkpoint. The project reports that the 4B model is close to its Qwen3.5-4B backbone on general VQA while adding region and mask capabilities. It is Apache-2.0 and provides a separate SAMTok-v2 tokenizer for converting region tokens to masks.
+
+We keep it as a benchmark candidate rather than silently replacing the current adapters: SAMTok-v2 uses a different region-token interface and an additional tokenizer, while the current demo exposes SAM 3 box/mask outputs and Qwen3-VL answers. The benchmark should compare SAMTok-v2-4B (quality-oriented) and 0.8B (smallest footprint) against the current composition on the same contributed cases, recording task quality, latency, peak VRAM, and total resident parameters. If the unified model meets the quality and resource targets, it can become a selectable runtime profile and reduce duplicated model loading. Its upstream inference setup currently documents Transformers >=5.6 and CUDA-oriented dependencies, so CPU support and dependency compatibility should be checked before making it the default.
+
 ## Run the API
 
 Python 3.10+ is required. Install a PyTorch build appropriate for the machine, then install the project dependencies:
