@@ -38,6 +38,17 @@ jobs:
       - run: python -m evals.compare
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --prefix evals/dci --ignore-scripts
+      - name: Check dense manufacturing cap layers and edits
+        run: python -m evals.manufacturing --collect
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Check evidence for each uploaded prompt
+        if: always()
+        run: python -m evals.domain_audit
       - uses: actions/upload-artifact@v4
         if: always()
         with:

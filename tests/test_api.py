@@ -14,6 +14,16 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Run local pipeline", response.text)
 
+    def test_exif_orientation_matches_preview_coordinates(self):
+        image_bytes = io.BytesIO()
+        exif = Image.Exif(); exif[274] = 6
+        Image.new('RGB', (8,6), 'white').save(image_bytes,format='JPEG',exif=exif)
+        with patch('backend.main.execute_plan',return_value={'trace':[],'results':{}}):
+            response=TestClient(app).post('/run',data={'query':'Describe'},
+                files={'image':('rotated.jpg',image_bytes.getvalue(),'image/jpeg')})
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json()['image'],{'width':6,'height':8})
+
     def test_plan_endpoint_returns_model_free_task_graph(self):
         response = TestClient(app).post("/plan", data={"query": "Describe this image"})
         self.assertEqual(response.status_code, 200)

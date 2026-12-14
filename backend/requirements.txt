@@ -3,6 +3,7 @@ uvicorn[standard]>=0.30
 python-multipart>=0.0.9
 pillow>=10.0
 numpy>=1.26,<2.0
+opencv-python>=4.8,<4.12
 # Install a PyTorch build that matches your CPU/CUDA setup before this file.
 torch>=2.6.0
 transformers>=5.6.0,<6

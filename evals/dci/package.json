@@ -1,0 +1,1 @@
+{"private":true,"type":"module","dependencies":{"@napi-rs/canvas":"^1.2.1","@resvg/resvg-js":"^2.6.2","@xmldom/xmldom":"^0.9.12"},"devDependencies":{"playwright":"^1.62.1"}}

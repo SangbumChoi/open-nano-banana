@@ -1,0 +1,492 @@
+[
+  {
+    "profile": "samtok",
+    "fixture": "citrus",
+    "seconds": 32.57,
+    "layers": [
+      {
+        "name": "ZEST",
+        "kind": "text",
+        "box": [
+          620,
+          309,
+          907,
+          436
+        ],
+        "color": "#f6e4c3",
+        "text": "ZEST",
+        "font_weight": 700,
+        "id": "L1",
+        "visible": true
+      },
+      {
+        "name": "Bright orange can of ZEST",
+        "kind": "object",
+        "box": [
+          598,
+          60,
+          930,
+          914
+        ],
+        "id": "L2",
+        "visible": true
+      },
+      {
+        "name": "Half orange",
+        "kind": "object",
+        "box": [
+          1068,
+          520,
+          1398,
+          828
+        ],
+        "id": "L3",
+        "visible": true
+      },
+      {
+        "name": "Whole orange",
+        "kind": "object",
+        "box": [
+          182,
+          533,
+          492,
+          804
+        ],
+        "id": "L4",
+        "visible": true
+      },
+      {
+        "name": "Green leaves 1",
+        "kind": "object",
+        "box": [
+          108,
+          369,
+          332,
+          509
+        ],
+        "id": "L5",
+        "visible": true
+      },
+      {
+        "name": "Green leaves 2",
+        "kind": "object",
+        "box": [
+          114,
+          469,
+          328,
+          597
+        ],
+        "id": "L6",
+        "visible": true
+      },
+      {
+        "name": "Short stem",
+        "kind": "object",
+        "box": [
+          318,
+          483,
+          372,
+          570
+        ],
+        "id": "L7",
+        "visible": true
+      },
+      {
+        "kind": "background",
+        "name": "Background",
+        "box": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "id": "L8",
+        "visible": true
+      }
+    ],
+    "warnings": [],
+    "queries": [
+      {
+        "prompt": "Make the can mint green",
+        "result": {
+          "action": "recolor",
+          "ids": [
+            "L2"
+          ],
+          "color": "#98ff98",
+          "profile": "samtok"
+        },
+        "additional_layers": 0
+      },
+      {
+        "prompt": "Change the label to SUN",
+        "result": {
+          "action": "text",
+          "ids": [
+            "L1"
+          ],
+          "text": "SUN",
+          "profile": "samtok"
+        },
+        "additional_layers": 0
+      },
+      {
+        "prompt": "What does the label say?",
+        "result": {
+          "action": "answer",
+          "ids": [],
+          "answer": "ZEST",
+          "profile": "samtok"
+        },
+        "additional_layers": 0
+      }
+    ],
+    "checks": {
+      "lossless": true,
+      "lettering": true,
+      "can": true,
+      "Make the can mint green": true,
+      "Change the label to SUN": true,
+      "What does the label say?": true
+    }
+  },
+  {
+    "profile": "samtok",
+    "fixture": "cats",
+    "seconds": 19.87,
+    "layers": [
+      {
+        "name": "Tabby cats 1",
+        "kind": "object",
+        "box": [
+          14,
+          57,
+          318,
+          474
+        ],
+        "id": "L1",
+        "visible": true
+      },
+      {
+        "name": "Tabby cats 2",
+        "kind": "object",
+        "box": [
+          349,
+          27,
+          640,
+          371
+        ],
+        "id": "L2",
+        "visible": true
+      },
+      {
+        "name": "Couch cushion",
+        "kind": "object",
+        "box": [
+          0,
+          0,
+          485,
+          138
+        ],
+        "id": "L3",
+        "visible": true
+      },
+      {
+        "name": "Light blue remote control",
+        "kind": "object",
+        "box": [
+          42,
+          75,
+          177,
+          118
+        ],
+        "id": "L4",
+        "visible": true
+      },
+      {
+        "name": "Second remote control",
+        "kind": "object",
+        "box": [
+          335,
+          79,
+          372,
+          187
+        ],
+        "id": "L5",
+        "visible": true
+      },
+      {
+        "kind": "background",
+        "name": "Background",
+        "box": [
+          0,
+          0,
+          640,
+          480
+        ],
+        "id": "L6",
+        "visible": true
+      }
+    ],
+    "warnings": [
+      "Some text could not be safely separated from the background."
+    ],
+    "queries": [
+      {
+        "prompt": "Blur the cat on the right by 10 px",
+        "result": {
+          "action": "blur",
+          "ids": [
+            "L2"
+          ],
+          "value": 10,
+          "profile": "samtok"
+        },
+        "additional_layers": 0
+      },
+      {
+        "prompt": "왼쪽 고양이만 흑백으로 바꿔줘",
+        "result": {
+          "action": "grayscale",
+          "ids": [
+            "L1"
+          ],
+          "profile": "samtok"
+        },
+        "additional_layers": 0
+      }
+    ],
+    "checks": {
+      "lossless": true,
+      "separate": true,
+      "Blur the cat on the right by 10 px": true,
+      "왼쪽 고양이만 흑백으로 바꿔줘": true
+    }
+  },
+  {
+    "profile": "compact",
+    "fixture": "citrus",
+    "seconds": 38.3,
+    "layers": [
+      {
+        "name": "ZEST",
+        "kind": "text",
+        "box": [
+          620,
+          309,
+          907,
+          436
+        ],
+        "color": "#f6e4c3",
+        "text": "ZEST",
+        "font_weight": 700,
+        "id": "L1",
+        "visible": true
+      },
+      {
+        "name": "Can",
+        "kind": "object",
+        "box": [
+          593,
+          57,
+          926,
+          913
+        ],
+        "id": "L2",
+        "visible": true
+      },
+      {
+        "name": "Orange 1",
+        "kind": "object",
+        "box": [
+          181,
+          531,
+          490,
+          804
+        ],
+        "id": "L3",
+        "visible": true
+      },
+      {
+        "name": "Orange 2",
+        "kind": "object",
+        "box": [
+          1062,
+          517,
+          1397,
+          828
+        ],
+        "id": "L4",
+        "visible": true
+      },
+      {
+        "kind": "background",
+        "name": "Background",
+        "box": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "id": "L5",
+        "visible": true
+      }
+    ],
+    "warnings": [],
+    "queries": [
+      {
+        "prompt": "Make the can mint green",
+        "result": {
+          "action": "recolor",
+          "ids": [
+            "L2"
+          ],
+          "color": "#98ff98",
+          "profile": "compact"
+        },
+        "additional_layers": 0
+      },
+      {
+        "prompt": "Change the label to SUN",
+        "result": {
+          "action": "text",
+          "ids": [
+            "L1"
+          ],
+          "text": "SUN",
+          "profile": "compact"
+        },
+        "additional_layers": 0
+      },
+      {
+        "prompt": "What does the label say?",
+        "result": {
+          "action": "answer",
+          "ids": [],
+          "answer": "ZEST",
+          "profile": "compact"
+        },
+        "additional_layers": 0
+      }
+    ],
+    "checks": {
+      "lossless": true,
+      "lettering": true,
+      "can": true,
+      "Make the can mint green": true,
+      "Change the label to SUN": true,
+      "What does the label say?": true
+    }
+  },
+  {
+    "profile": "compact",
+    "fixture": "cats",
+    "seconds": 21.72,
+    "layers": [
+      {
+        "name": "Blanket",
+        "kind": "object",
+        "box": [
+          0,
+          109,
+          640,
+          480
+        ],
+        "id": "L1",
+        "visible": true
+      },
+      {
+        "name": "Cats 1",
+        "kind": "object",
+        "box": [
+          14,
+          56,
+          315,
+          473
+        ],
+        "id": "L2",
+        "visible": true
+      },
+      {
+        "name": "Cats 2",
+        "kind": "object",
+        "box": [
+          348,
+          26,
+          640,
+          370
+        ],
+        "id": "L3",
+        "visible": true
+      },
+      {
+        "name": "Remotes 1",
+        "kind": "object",
+        "box": [
+          42,
+          74,
+          175,
+          117
+        ],
+        "id": "L4",
+        "visible": true
+      },
+      {
+        "name": "Remotes 2",
+        "kind": "object",
+        "box": [
+          333,
+          77,
+          369,
+          187
+        ],
+        "id": "L5",
+        "visible": true
+      },
+      {
+        "kind": "background",
+        "name": "Background",
+        "box": [
+          0,
+          0,
+          640,
+          480
+        ],
+        "id": "L6",
+        "visible": true
+      }
+    ],
+    "warnings": [],
+    "queries": [
+      {
+        "prompt": "Blur the cat on the right by 10 px",
+        "result": {
+          "action": "blur",
+          "ids": [
+            "L3"
+          ],
+          "value": 10,
+          "profile": "compact"
+        },
+        "additional_layers": 0
+      },
+      {
+        "prompt": "왼쪽 고양이만 흑백으로 바꿔줘",
+        "result": {
+          "action": "grayscale",
+          "ids": [
+            "L2"
+          ],
+          "profile": "compact"
+        },
+        "additional_layers": 0
+      }
+    ],
+    "checks": {
+      "lossless": true,
+      "separate": true,
+      "Blur the cat on the right by 10 px": true,
+      "왼쪽 고양이만 흑백으로 바꿔줘": true
+    }
+  }
+]

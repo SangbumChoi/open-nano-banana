@@ -13,11 +13,13 @@ details img{width:120px;margin:4px}summary{cursor:pointer}h2{margin-top:0}strong
 </style>
 <a href="/">← Task planner</a>
 <h1>Prompt comparison</h1>
+<p id="activeProfile">Checking active VLM…</p>
 <p>English prompts · Text router when configured, visual fallback. Compare its direct response with the answer using tool outputs. Timings include model loading.</p>
 <label><input type="checkbox" id="baseline"> Include independent VLM baseline</label> <button id="all">Run all prompts</button> <input type="file" accept="image/*" id="upload">
 <main></main>
 <script type="module">
 const main=document.querySelector('main'), jobs=[]
+fetch('/health').then(r=>r.json()).then(h=>{document.querySelector('#activeProfile').textContent='Live VLM: '+h.profile.vlm+' · '+h.vlm_runtime.checkpoint}).catch(()=>{document.querySelector('#activeProfile').textContent='Local API unavailable'})
 function add(parent,tag,text=''){
  const el=document.createElement(tag)
  el.textContent=text
