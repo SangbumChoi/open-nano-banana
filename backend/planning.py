@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass
+try:
+    from .config import QWEN_VL_ID
+except ImportError:
+    from config import QWEN_VL_ID
 
 
 @dataclass(frozen=True)
@@ -24,9 +28,9 @@ MODEL_FOR_TASK = {
     "regions": ("facebook/sam3", "object_regions_and_masks"),
     "depth": ("depth-anything/DA3-SMALL", "relative_depth_map"),
     # One compact VLM serves OCR and open-ended visual understanding.
-    "ocr": ("Qwen/Qwen3-VL-4B-Instruct", "recognized_text"),
-    "caption": ("Qwen/Qwen3-VL-4B-Instruct", "visual_answer"),
-    "synthesis": ("Qwen/Qwen3-VL-4B-Instruct", "grounded_answer"),
+    "ocr": (QWEN_VL_ID, "recognized_text"),
+    "caption": (QWEN_VL_ID, "visual_answer"),
+    "synthesis": (QWEN_VL_ID, "grounded_answer"),
 }
 
 _SEGMENT = re.compile(r"\b(segment|segmentation|mask|isolate|cut out|extract the object)\b|분할|마스크|영역 지정|분리|잘라내", re.I)

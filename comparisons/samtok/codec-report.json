@@ -1,0 +1,29 @@
+{
+  "device": "mps:0",
+  "dtype": "torch.float32",
+  "parameters": 229381938,
+  "load_seconds": 1.971,
+  "box_prompt": {
+    "tokens": "<|mt_start|><|mt_0587|><|mt_3866|><|mt_end|>",
+    "shape": [
+      1,
+      480,
+      640
+    ],
+    "area": 50303,
+    "left_hit": true,
+    "right_hit": false,
+    "seconds": 4.308
+  },
+  "mask_reconstruction": {
+    "tokens": "<|mt_start|><|mt_1124|><|mt_2628|><|mt_end|>",
+    "reference": "SAM3 predicted foreground ball mask; not ground truth",
+    "iou": 0.7213779128672746,
+    "ball_point": true,
+    "marker_point": false
+  },
+  "mps_current_allocated_bytes": 1021193728,
+  "mps_driver_allocated_bytes": 2922004480,
+  "memory_scope": "Allocator snapshots after inference, not peak memory",
+  "status": "ok"
+}

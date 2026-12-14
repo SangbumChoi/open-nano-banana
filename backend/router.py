@@ -71,6 +71,19 @@ def constrain(query, route):
     elif "pose" in tools or "ocr" in tools:
         tools.discard("segment")
     targets = [t for t in route["targets"] if t.lower() not in {*cues, "segment"}]
+    if "segment" in tools and "recolor" not in tools:
+        # A transcription is not an object category for the mask decoder.
+        if "ocr" in tools and asks("storefront|shopfront|store front|shop front") and asks("name|address"):
+            targets = ["storefront sign", "storefront"]
+        if asks("korean|tteokbokki|topokki|soondae"):
+            # SAM's English food vocabulary can confuse Korean sundae with ice cream.
+            terms = {"tteokbokki":"rice cakes", "topokki":"rice cakes",
+                     "sundae":"blood sausage", "soondae":"blood sausage",
+                     "fried items":"fried food"}
+            targets = list(dict.fromkeys(terms.get(t.casefold(),t) for t in targets))
+        defects = re.search(r"\b(?:segment|locate|mask) (?:the )?(?:visible )?((?:scratches|scuffs|dents|cracks)(?: (?:or|and) (?:scratches|scuffs|dents|cracks))*)\b", q)
+        if defects:
+            targets = re.split(" or | and ", defects[1])
     if "recolor" in tools:
         match = re.search(r"recolou?r (?:all |the )?([a-z -]+?) (?:to )?([a-z]+)[.!?]?$", q)
         if match:

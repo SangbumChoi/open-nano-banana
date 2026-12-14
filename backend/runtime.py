@@ -4,14 +4,18 @@ from __future__ import annotations
 import base64
 import io
 import time
+import os
+from threading import RLock
 from typing import Any, Protocol
 
 from PIL import Image
 
 try:
     from .planning import TaskNode, target_phrase
+    from .config import QWEN_VL_ID, SAM3_ID, DEPTH_ID, runtime_device, vlm_backend, MLX_MODEL_ID
 except ImportError:  # pragma: no cover - CLI import from backend/ directory
     from planning import TaskNode, target_phrase
+    from config import QWEN_VL_ID, SAM3_ID, DEPTH_ID, runtime_device, vlm_backend, MLX_MODEL_ID
 
 
 class Adapter(Protocol):
@@ -19,20 +23,19 @@ class Adapter(Protocol):
 
 
 _loaded: dict[str, Any] = {}
-SAM3_ID = "facebook/sam3"
-QWEN_VL_ID = "Qwen/Qwen3-VL-4B-Instruct"
-DEPTH_ID = "depth-anything/DA3-SMALL"
+INFERENCE_LOCK = RLock()
 
 
 def _load(model_key: str) -> Any:
     if model_key in _loaded:
         return _loaded[model_key]
     import torch
-    from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
+    from transformers import AutoProcessor, AutoModelForImageTextToText
+    torch.set_num_threads(int(os.getenv("TORCH_THREADS", "4")))
+    device = runtime_device()
 
     if model_key == "regions":
-        from transformers import Sam3Model
-        import os
+        from transformers import Sam3Model, Sam3Processor
         from pathlib import Path
         from dotenv import dotenv_values  # provided by uvicorn[standard]
 
@@ -40,17 +43,25 @@ def _load(model_key: str) -> Any:
         env_file = Path.home() / ".env"
         if not token and env_file.is_file():
             token = dotenv_values(env_file, interpolate=False).get("HF_TOKEN")
-        model = Sam3Model.from_pretrained(SAM3_ID, token=token or None, device_map="auto", torch_dtype="auto")
-        processor = AutoProcessor.from_pretrained(SAM3_ID, token=token or None)
+        model = Sam3Model.from_pretrained(SAM3_ID, token=token or None, dtype=torch.float32).to(device).eval()
+        processor = Sam3Processor.from_pretrained(SAM3_ID, token=token or None)
         _loaded[model_key] = (model, processor)
     elif model_key == "qwen_vl":
-        model = Qwen3VLForConditionalGeneration.from_pretrained(
-            QWEN_VL_ID, device_map="auto", torch_dtype="auto")
-        processor = AutoProcessor.from_pretrained(QWEN_VL_ID)
+        if vlm_backend() == "mlx":
+            try:
+                from .mlx_bridge import MLXVLM
+            except ImportError:
+                from mlx_bridge import MLXVLM
+            model, processor = MLXVLM(MLX_MODEL_ID), None
+        else:
+            model = AutoModelForImageTextToText.from_pretrained(
+                QWEN_VL_ID, dtype=torch.float16 if device != "cpu" else torch.bfloat16,
+                attn_implementation="sdpa").to(device).eval()
+            processor = AutoProcessor.from_pretrained(QWEN_VL_ID)
         _loaded[model_key] = (model, processor)
     elif model_key == "depth":
         from depth_anything_3.api import DepthAnything3
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        device = torch.device(device)
         _loaded[model_key] = DepthAnything3.from_pretrained(DEPTH_ID).to(device=device)
     else:
         raise KeyError(f"unknown model adapter: {model_key}")
@@ -86,21 +97,27 @@ def _call_regions(image: Image.Image, query: str, upstream: dict[str, Any]) -> l
     return rows
 
 
-def _qwen_answer(image: Image.Image, prompt: str) -> str:
+def _qwen_answer(image: Image.Image, prompt: str, *, image_size: int | None = None, max_tokens: int = 160) -> str:
     import torch
     model, processor = _load("qwen_vl")
+    image = image.copy()
+    image.thumbnail((image_size or int(os.getenv("VLM_IMAGE_SIZE", "640")),) * 2)
+    if vlm_backend() == "mlx":
+        return model.generate(image, prompt, max_tokens=max_tokens)
     messages = [{"role": "user", "content": [
         {"type": "image", "image": image}, {"type": "text", "text": prompt}]}]
     inputs = processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
-                                           return_dict=True, return_tensors="pt").to(model.device)
+                                           return_dict=True, return_tensors="pt",
+                                           enable_thinking=False).to(model.device)
     with torch.inference_mode():
-        generated = model.generate(**inputs, max_new_tokens=160, do_sample=False)
+        generated = model.generate(**inputs, max_new_tokens=max_tokens, do_sample=False)
     completion = generated[0][inputs["input_ids"].shape[-1]:]
     return processor.decode(completion, skip_special_tokens=True).strip()
 
 
 def _call_ocr(image: Image.Image, query: str, upstream: dict[str, Any]) -> dict[str, Any]:
-    target = target_phrase(query)
+    from .grounding import scoped_text_target
+    target = scoped_text_target(query, target_phrase(query))
     source = image
     regions = upstream.get("regions_1", [])
     if target and regions:
@@ -108,7 +125,14 @@ def _call_ocr(image: Image.Image, query: str, upstream: dict[str, Any]) -> dict[
         source = image.crop((max(0, x1), max(0, y1), min(image.width, x2), min(image.height, y2)))
     prompt = f"Read the visible text from the image region about {target}. Return only the transcription." \
         if target else "Transcribe all clearly visible text in the image. Return only the transcription."
-    return {"text": _qwen_answer(source, prompt), "region": target}
+    # Text transcription needs more visual tokens than coarse scene reasoning.
+    # Preserve the complete image/crop, upscale proportionally and avoid the
+    # general answer path's 640px cap. No expected transcription is supplied.
+    side = int(os.getenv("OCR_IMAGE_SIZE", "1280"))
+    scale = side / max(source.size)
+    if scale > 1:
+        source = source.resize((max(1, round(source.width * scale)), max(1, round(source.height * scale))), Image.Resampling.LANCZOS)
+    return {"text": _qwen_answer(source, prompt, image_size=side), "region": target}
 
 
 def _call_caption(image: Image.Image, query: str, upstream: dict[str, Any]) -> dict[str, Any]:
@@ -152,8 +176,13 @@ def _call_synthesis(image: Image.Image, query: str, upstream: dict[str, Any]) ->
     return {"answer": _qwen_answer(image, prompt), "candidates": candidates}
 
 
+def _plan_regions(image, query, upstream):
+    from .grounding import localize
+    return localize(image, query, upstream, _qwen_answer, _call_regions)
+
+
 ADAPTERS: dict[str, Adapter] = {
-    "regions": _call_regions,
+    "regions": _plan_regions,
     "depth": _call_depth,
     "ocr": _call_ocr,
     "caption": _call_caption,
@@ -192,3 +221,8 @@ def execute_plan(image: Image.Image, query: str, plan: list[TaskNode],
 def loaded_models() -> list[str]:
     return sorted(_loaded)
 
+
+
+def generation_metrics():
+    handle = _loaded.get('qwen_vl')
+    return getattr(handle[0], 'last_metrics', {}) if handle else {}

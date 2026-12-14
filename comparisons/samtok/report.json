@@ -1,0 +1,599 @@
+{
+  "created_at": "2026-12-12T14:52:03.593842+00:00",
+  "profiles": {
+    "compact": {
+      "id": "compact",
+      "model": "Qwen/Qwen3.5-4B",
+      "runtime_checkpoint": "mlx-community/Qwen3.5-4B-4bit",
+      "available": true,
+      "generation_metrics": {}
+    },
+    "samtok": {
+      "id": "samtok",
+      "model": "MSALabPKU/SAMTok-v2-4B",
+      "runtime_checkpoint": "models/SAMTok-v2-4B-4bit",
+      "quantization": "4bit affine / group size 64",
+      "codec": "MSALabPKU/SAMTok-v2-Tokenizer",
+      "image_long_side": {
+        "segmentation": 1024,
+        "answer": 640,
+        "ocr": 1280
+      },
+      "available": true,
+      "loaded_models": [],
+      "generation_metrics": {}
+    }
+  },
+  "cases": [
+    {
+      "profile": "samtok",
+      "case": "caption",
+      "query": "Describe this image in one sentence.",
+      "wall_seconds": 9.61,
+      "trace": [
+        {
+          "id": "caption_1",
+          "task": "caption",
+          "status": "ok",
+          "duration_ms": 9557.83
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "caption_terms": true
+      },
+      "outputs_file": "samtok-caption.json",
+      "answer": "a group of soccer players are practicing on a field, with some players in red jackets and others in dark uniforms, while a few individuals are engaged in drills involving a soccer ball.",
+      "generation_metrics": {
+        "prompt_tokens": 321,
+        "generation_tokens": 37,
+        "prompt_tps": 256.6082278444375,
+        "generation_tps": 18.269211528407116,
+        "peak_memory": 4.223727867
+      },
+      "passed": true
+    },
+    {
+      "profile": "samtok",
+      "case": "ocr",
+      "query": "Read all visible text. Return only the transcription.",
+      "wall_seconds": 2.305,
+      "trace": [
+        {
+          "id": "ocr_1",
+          "task": "ocr",
+          "status": "ok",
+          "duration_ms": 2294.77
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "ocr": true
+      },
+      "outputs_file": "samtok-ocr.json",
+      "answer": "OPEN NANA TEST",
+      "generation_metrics": {
+        "prompt_tokens": 636,
+        "generation_tokens": 5,
+        "prompt_tps": 332.8113242054664,
+        "generation_tps": 19.655948805301144,
+        "peak_memory": 4.372395702
+      },
+      "passed": true
+    },
+    {
+      "profile": "samtok",
+      "case": "left-cat",
+      "query": "Segment the cat on the left.",
+      "wall_seconds": 13.994,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 13981.53
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": true,
+        "included_points": true,
+        "excluded_points": true,
+        "expected_count": true,
+        "scores_not_fabricated": true
+      },
+      "outputs_file": "samtok-left-cat.json",
+      "mask_count": 1,
+      "point_hits": {
+        "left_cat": [
+          0
+        ]
+      },
+      "raw_region_generations": [
+        "</think>\n\n<|mt_start|><|mt_0156|><|mt_2441|><|mt_end|>."
+      ],
+      "generation_metrics": {
+        "prompt_tokens": 322,
+        "generation_tokens": 9,
+        "prompt_tps": 320.71544131857013,
+        "generation_tps": 19.284739718696024,
+        "peak_memory": 4.227384332
+      },
+      "passed": true
+    },
+    {
+      "profile": "samtok",
+      "case": "all-cats",
+      "query": "Segment all cats.",
+      "wall_seconds": 5.458,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 5445.04
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": true,
+        "included_points": true,
+        "excluded_points": true,
+        "expected_count": true,
+        "scores_not_fabricated": true
+      },
+      "outputs_file": "samtok-all-cats.json",
+      "mask_count": 2,
+      "point_hits": {
+        "left_cat": [
+          0
+        ],
+        "right_cat": [
+          1
+        ]
+      },
+      "raw_region_generations": [
+        "</think>\n\n<|mt_start|><|mt_0156|><|mt_3394|><|mt_end|>, <|mt_start|><|mt_0314|><|mt_3555|><|mt_end|>.",
+        "</think>\n\n<|mt_start|><|mt_0156|><|mt_3394|><|mt_end|>, <|mt_start|><|mt_0314|><|mt_3555|><|mt_end|>."
+      ],
+      "generation_metrics": {
+        "prompt_tokens": 324,
+        "generation_tokens": 15,
+        "prompt_tps": 290.15702738734007,
+        "generation_tps": 19.20418704150666,
+        "peak_memory": 4.22738431
+      },
+      "passed": true
+    },
+    {
+      "profile": "samtok",
+      "case": "ball",
+      "query": "Segment the ball.",
+      "wall_seconds": 4.986,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 4944.0
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": true,
+        "included_points": true,
+        "excluded_points": true,
+        "scores_not_fabricated": true
+      },
+      "outputs_file": "samtok-ball.json",
+      "mask_count": 1,
+      "point_hits": {
+        "ball": [
+          0
+        ]
+      },
+      "raw_region_generations": [
+        "</think>\n\n<|mt_start|><|mt_1517|><|mt_3103|><|mt_end|>."
+      ],
+      "generation_metrics": {
+        "prompt_tokens": 787,
+        "generation_tokens": 9,
+        "prompt_tps": 356.62689638876134,
+        "generation_tps": 20.184489963578486,
+        "peak_memory": 4.41515638
+      },
+      "passed": true
+    },
+    {
+      "profile": "samtok",
+      "case": "marker",
+      "query": "Segment the white training cone on the right.",
+      "wall_seconds": 13.503,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 13435.78
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": false,
+        "included_points": false,
+        "excluded_points": true,
+        "scores_not_fabricated": true
+      },
+      "outputs_file": "samtok-marker.json",
+      "mask_count": 0,
+      "point_hits": {
+        "marker": []
+      },
+      "raw_region_generations": [],
+      "generation_metrics": {
+        "prompt_tokens": 792,
+        "generation_tokens": 13,
+        "prompt_tps": 377.74952731890386,
+        "generation_tps": 25.12856848478812,
+        "peak_memory": 4.417212956
+      },
+      "passed": false
+    },
+    {
+      "profile": "samtok",
+      "case": "spatial",
+      "query": "Which ball is nearest?",
+      "wall_seconds": 13.475,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 5236.06
+        },
+        {
+          "id": "depth_1",
+          "task": "depth",
+          "status": "ok",
+          "duration_ms": 1830.83
+        },
+        {
+          "id": "synthesis_1",
+          "task": "synthesis",
+          "status": "ok",
+          "duration_ms": 6359.41
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "spatial": true
+      },
+      "outputs_file": "samtok-spatial.json",
+      "generation_metrics": {
+        "prompt_tokens": 369,
+        "generation_tokens": 91,
+        "prompt_tps": 302.48719903077773,
+        "generation_tps": 18.090022762441038,
+        "peak_memory": 4.227393595
+      },
+      "passed": true
+    },
+    {
+      "profile": "compact",
+      "case": "caption",
+      "query": "Describe this image in one sentence.",
+      "wall_seconds": 16.922,
+      "trace": [
+        {
+          "id": "caption_1",
+          "task": "caption",
+          "status": "ok",
+          "duration_ms": 16876.44
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "caption_terms": true
+      },
+      "outputs_file": "compact-caption.json",
+      "answer": "a group of football players in training gear are warming up on a grassy pitch during a pre-match session, with coaches and staff observing nearby.",
+      "generation_metrics": {
+        "prompt_tokens": 321,
+        "generation_tokens": 30,
+        "prompt_tps": 42.966429030748216,
+        "generation_tps": 22.651173210206306,
+        "peak_memory": 3.586854046
+      },
+      "passed": true
+    },
+    {
+      "profile": "compact",
+      "case": "ocr",
+      "query": "Read all visible text. Return only the transcription.",
+      "wall_seconds": 2.578,
+      "trace": [
+        {
+          "id": "ocr_1",
+          "task": "ocr",
+          "status": "ok",
+          "duration_ms": 2566.66
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "ocr": true
+      },
+      "outputs_file": "compact-ocr.json",
+      "answer": "OPEN NANA TEST",
+      "generation_metrics": {
+        "prompt_tokens": 629,
+        "generation_tokens": 5,
+        "prompt_tps": 282.3059104743835,
+        "generation_tps": 23.60163745374048,
+        "peak_memory": 3.993910966
+      },
+      "passed": true
+    },
+    {
+      "profile": "compact",
+      "case": "left-cat",
+      "query": "Segment the cat on the left.",
+      "wall_seconds": 12.941,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 12923.0
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": true,
+        "included_points": true,
+        "excluded_points": false,
+        "expected_count": false
+      },
+      "outputs_file": "compact-left-cat.json",
+      "mask_count": 2,
+      "point_hits": {
+        "left_cat": [
+          1
+        ]
+      },
+      "generation_metrics": {},
+      "passed": false
+    },
+    {
+      "profile": "compact",
+      "case": "all-cats",
+      "query": "Segment all cats.",
+      "wall_seconds": 5.841,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 5829.41
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": true,
+        "included_points": true,
+        "excluded_points": true,
+        "expected_count": false
+      },
+      "outputs_file": "compact-all-cats.json",
+      "mask_count": 3,
+      "point_hits": {
+        "left_cat": [
+          1,
+          2
+        ],
+        "right_cat": [
+          0,
+          2
+        ]
+      },
+      "generation_metrics": {},
+      "passed": false
+    },
+    {
+      "profile": "compact",
+      "case": "ball",
+      "query": "Segment the ball.",
+      "wall_seconds": 5.395,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 5356.81
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": true,
+        "included_points": true,
+        "excluded_points": true
+      },
+      "outputs_file": "compact-ball.json",
+      "mask_count": 5,
+      "point_hits": {
+        "ball": [
+          2
+        ]
+      },
+      "generation_metrics": {},
+      "passed": true
+    },
+    {
+      "profile": "compact",
+      "case": "marker",
+      "query": "Segment the white training cone on the right.",
+      "wall_seconds": 5.327,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 5286.68
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "mask_size": true,
+        "nonempty_masks": true,
+        "included_points": true,
+        "excluded_points": true
+      },
+      "outputs_file": "compact-marker.json",
+      "mask_count": 4,
+      "point_hits": {
+        "marker": [
+          1
+        ]
+      },
+      "generation_metrics": {},
+      "passed": true
+    },
+    {
+      "profile": "compact",
+      "case": "spatial",
+      "query": "Which ball is nearest?",
+      "wall_seconds": 7.883,
+      "trace": [
+        {
+          "id": "regions_1",
+          "task": "regions",
+          "status": "ok",
+          "duration_ms": 5302.73
+        },
+        {
+          "id": "depth_1",
+          "task": "depth",
+          "status": "ok",
+          "duration_ms": 149.68
+        },
+        {
+          "id": "synthesis_1",
+          "task": "synthesis",
+          "status": "ok",
+          "duration_ms": 2388.21
+        }
+      ],
+      "checks": {
+        "all_tasks_succeeded": true,
+        "spatial": true
+      },
+      "outputs_file": "compact-spatial.json",
+      "generation_metrics": {
+        "prompt_tokens": 481,
+        "generation_tokens": 20,
+        "prompt_tps": 340.85592266436976,
+        "generation_tps": 22.654503705599936,
+        "peak_memory": 3.909474
+      },
+      "passed": true
+    }
+  ],
+  "scope": "Functional fixture checks. Point hits are not full mask IoU. Timings include first model loads; not a speed benchmark.",
+  "memory_scope": "MLX peak_memory is per worker allocator, in GB; not total system RAM or total model-pool peak.",
+  "summary": {
+    "samtok": {
+      "passed": 6,
+      "total": 7
+    },
+    "compact": {
+      "passed": 5,
+      "total": 7
+    }
+  },
+  "targeted_rerun": {
+    "at": "2026-12-12T14:56:19.579889+00:00",
+    "case": "samtok marker",
+    "reason": "Recognize explicit \"no such object\" as an empty detection result, not a malformed-token runtime error. The point check still fails."
+  },
+  "runtime_provenance": {
+    "source": "MSALabPKU/SAMTok-v2-4B",
+    "revision": "a146e5048bfab4f652bbd82a6ae3d540b0ae8d94",
+    "codec": "MSALabPKU/SAMTok-v2-Tokenizer",
+    "codec_revision": "a6f287d3935b603ee5c23ddb84be039dd8225598",
+    "bits": 4,
+    "group_size": 64,
+    "method": "affine RTN",
+    "region_tokens_preserved": 4098,
+    "mlx_vlm": "0.8.4",
+    "mlx": "0.32.5",
+    "created_at": "2026-12-12T14:51:18.166059+00:00"
+  },
+  "converter_reported_average_bits_per_weight": 5.24,
+  "quantization_scope": "Eligible layers use 4bit; some layers remain floating point, so average bits per weight exceed 4.",
+  "codec_probe": "codec-report.json",
+  "final_profiles": {
+    "compact": {
+      "id": "compact",
+      "model": "Qwen/Qwen3.5-4B",
+      "runtime_checkpoint": "mlx-community/Qwen3.5-4B-4bit",
+      "available": true,
+      "generation_metrics": {}
+    },
+    "samtok": {
+      "id": "samtok",
+      "model": "MSALabPKU/SAMTok-v2-4B",
+      "runtime_checkpoint": "models/SAMTok-v2-4B-4bit",
+      "quantization": "4bit affine / group size 64",
+      "codec": "MSALabPKU/SAMTok-v2-Tokenizer",
+      "image_long_side": {
+        "segmentation": 1024,
+        "answer": 640,
+        "ocr": 1280
+      },
+      "available": true,
+      "revision": "a146e5048bfab4f652bbd82a6ae3d540b0ae8d94",
+      "codec_revision": "a6f287d3935b603ee5c23ddb84be039dd8225598",
+      "loaded_models": [
+        "samtok_vlm",
+        "samtok_codec"
+      ],
+      "generation_metrics": {
+        "prompt_tokens": 322,
+        "generation_tokens": 9,
+        "prompt_tps": 327.3354177068281,
+        "generation_tps": 25.00417319238187,
+        "peak_memory": 4.227384348
+      }
+    }
+  },
+  "browser_validation": {
+    "flow": "Select SAMTok \u2192 upload cats \u2192 segment left cat \u2192 display unscored mask \u2192 export transparent PNG",
+    "result_file": "left-cat-layer.png",
+    "input_size": [
+      640,
+      480
+    ],
+    "left_cat_alpha": 255,
+    "right_cat_alpha": 0,
+    "original_rgb_preserved": true,
+    "browser_error_log": [],
+    "warm_region_task_ms": 5180.7,
+    "narrow_layout": "Document width equals viewport width; override reset after check"
+  },
+  "unit_test_count": 32,
+  "limits": [
+    "Two public/example photos plus a synthetic text image; not a held-out benchmark.",
+    "Mask point hits/count checks are not full mask IoU or calibrated accuracy.",
+    "Compact and SAMTok use different model-specific prompts/processors and image sizes; this compares complete workflows.",
+    "First-use loading is included in timings. MLX allocator peak excludes separate PyTorch codec/SAM3 allocations.",
+    "SAMTok missed the small training cone; compact succeeded on that specific prompt.",
+    "SVG reconstruction, text-layer recovery and generative image editing are not implemented."
+  ]
+}

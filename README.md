@@ -2,6 +2,59 @@
 
 An open-source library for composing a small set of local vision models into useful image workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
+## Studio
+
+Run `sh run-local.sh` and open http://127.0.0.1:8000/. The citrus example uses
+saved SAMTok predictions with shortened names. New uploads run local detection and
+text extraction. Studio prefers SAMTok when prepared and otherwise starts with
+Compact. Choose the profile before uploading, or use Detect layers again to
+rebuild from the original. Export edits before rebuilding.
+
+Hover to see a mask, drag to move, and double-click a title to edit. Ask one
+question or request one change per prompt. Try “Make the can mint green”.
+The editable SVG embeds photo cutouts and typesets recovered text with an
+approximate font. PNG preserves unedited lettering. Edits stay in the tab.
+
+The Studio API uses multipart POST /studio/import and /studio/query. A bounded
+GrabCut pass refines instance contours. Overlapping image patches and local
+inpainting estimate the hidden background. Cast shadows, reflections, hair and
+large missing surfaces can show seams. Generative replacement is unavailable.
+Run `.venv/bin/python evals/studio_profile.py` against the local server to
+check model routing and reconstruction on two fixtures. The [initial API
+report](comparisons/studio/report.json) predates the final boundary refinement.
+
+## Current local model profile (2026-12-12)
+
+The active runtime uses **Qwen3.5-4B** for VLM routing, visual answers, OCR,
+and synthesis; **SAM 3** for text-prompted masks/boxes; **Depth Anything 3 Small**
+for relative depth. This preserves the original model-composition design and
+8B-per-model ceiling. It does not use the old BLIP / EasyOCR / Mask2Former /
+Grounding DINO / Depth Anything V2 demo pool.
+
+On this Apple Silicon Mac, `sh run-local.sh` uses the same Qwen3.5-4B architecture
+in the explicitly identified `mlx-community/Qwen3.5-4B-4bit` checkpoint via MLX.
+Quantization is a runtime choice, not a claim of identical full-precision quality.
+The worker runs in `.venv-vlm` (NumPy 2) while SAM 3/DA3 run in `.venv`
+(NumPy 1), communicating only through local stdin/stdout. The startup script
+prepares both environments. DA3 optional 3D exporters are patched to load lazily
+on macOS, avoiding an eager OpenMP conflict without changing model computation.
+Other platforms use the official `Qwen/Qwen3.5-4B` weights through Transformers.
+`VLM_BACKEND=transformers` selects that path explicitly. `VLM_MODEL_ID` can select
+a separate benchmark model; the catalog and health response expose its identity.
+
+Open http://127.0.0.1:8000/pipeline.html for the deterministic task graph and
+http://127.0.0.1:8000/compare.html for VLM routing, tool feedback and final answers.
+Historical saved previews are still labeled with the models that produced them;
+they are not evidence from the upgraded model. Run live inference for new outputs.
+
+`/health` reports the logical VLM, actual runtime checkpoint/backend, specialist
+device and loaded model keys. SAM 3 terms/access must already be granted. Tokens
+are read locally; no secrets are written to reports or source files.
+
+SAMTok-v2 is available as an opt-in runtime profile. See
+[the SAMTok setup and validation guide](docs/samtok.md). It does not silently
+replace the compact profile. Its generated masks are explicitly unscored.
+
 ## Model strategy
 
 The first model profile keeps the pool small:
@@ -9,16 +62,23 @@ The first model profile keeps the pool small:
 | Role | Model | Why it is here |
 | --- | --- | --- |
 | Text-prompted object localization and segmentation | [SAM 3](https://huggingface.co/facebook/sam3) | One model returns boxes and masks for open-vocabulary concept prompts, avoiding separate detector and mask models. Meta reports a 2× gain over prior systems on its SA-Co promptable concept segmentation benchmark. |
-| Visual reasoning, OCR, and final answers | [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct) | A single 4B VLM covers several language-guided tasks; the model card lists Apache-2.0 and describes OCR and spatial reasoning capabilities. |
+| Visual reasoning, OCR, and final answers | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | The current 4B multimodal VLM covers several language-guided tasks; the model card lists Apache-2.0 and describes OCR and spatial reasoning capabilities. |
 | Relative depth | [Depth Anything 3 Small](https://huggingface.co/depth-anything/DA3-SMALL) | An 80M-parameter model adds relative-depth estimates only for spatial queries. |
 
 These are starting candidates, not an assertion that every model is best for every use case. The use-case suite should show where each model helps, whether a composition beats a simpler path, and when a task should be removed. SAM 3 weights are gated by the model provider and use Meta's SAM License; users need to review and accept its terms before loading weights. The library does not redistribute model weights.
 
-### Unified-model candidate: SAMTok-v2
+### Selectable unified-model profile: SAMTok-v2
 
 [SAMTok-v2](https://github.com/Multimedia-Semantic-Analytics-Lab/SAMTok-v2) is a strong candidate for the next comparison: its 0.8B, 2B, and 4B variants combine referring segmentation, region captioning, dense grounded captioning, and VQA in one Qwen3.5-based checkpoint. The project reports that the 4B model is close to its Qwen3.5-4B backbone on general VQA while adding region and mask capabilities. It is Apache-2.0 and provides a separate SAMTok-v2 tokenizer for converting region tokens to masks.
 
-We keep it as a benchmark candidate rather than silently replacing the current adapters: SAMTok-v2 uses a different region-token interface and an additional tokenizer, while the current demo exposes SAM 3 box/mask outputs and Qwen3-VL answers. The benchmark should compare SAMTok-v2-4B (quality-oriented) and 0.8B (smallest footprint) against the current composition on the same contributed cases, recording task quality, latency, peak VRAM, and total resident parameters. If the unified model meets the quality and resource targets, it can become a selectable runtime profile and reduce duplicated model loading. Its upstream inference setup currently documents Transformers >=5.6 and CUDA-oriented dependencies, so CPU support and dependency compatibility should be checked before making it the default.
+SAMTok-v2-4B is now a selectable local runtime profile using a verified MLX
+conversion and the official region tokenizer. The fixture comparison passed 6/7
+checks, versus 5/7 for the compact workflow; this is not a general benchmark
+ranking. The small marker remained a SAMTok failure. See
+[the full results](comparisons/samtok/README.md) and
+[setup instructions](docs/samtok.md). The compact profile stays the default until
+broader user-authored evaluations justify changing it. 0.8B/2B variants have not
+been evaluated here.
 
 ## Run the API
 
@@ -155,3 +215,5 @@ and opencv-python-headless. A 480px square input retries at 640 if no detection
 reaches 0.6. Review both attempts. Polygon previews approximate mask boundaries.
 The model mistakes the jewelry display for a book and cannot resolve cable runs.
 SAM 3 and DA3 have no saved results here. Use annotated masks to measure IoU.
+
+[Run the DCI scene replay and extract OCR components by grid](evals/dci/README.md)

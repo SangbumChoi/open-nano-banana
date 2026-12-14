@@ -1,0 +1,33 @@
+{
+  "query": "Segment the white training cone on the right.",
+  "image": {
+    "width": 1536,
+    "height": 1152
+  },
+  "execution_mode": "local",
+  "profile": "samtok",
+  "plan": [
+    {
+      "id": "regions_1",
+      "task": "regions",
+      "depends_on": [],
+      "model": "MSALabPKU/SAMTok-v2-4B + MSALabPKU/SAMTok-v2-Tokenizer",
+      "output": "object_regions_and_masks"
+    }
+  ],
+  "trace": [
+    {
+      "id": "regions_1",
+      "task": "regions",
+      "status": "error",
+      "duration_ms": 3417.46,
+      "error": "ValueError: SAMTok returned text instead of region tokens: \n\nThere is no such object in the image."
+    }
+  ],
+  "outputs": {
+    "regions_1": {
+      "status": "error",
+      "error": "ValueError: SAMTok returned text instead of region tokens: \n\nThere is no such object in the image."
+    }
+  }
+}

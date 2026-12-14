@@ -3,10 +3,18 @@ import unittest
 from PIL import Image
 
 from backend.planning import plan_query
-from backend.runtime import execute_plan
+from backend.runtime import execute_plan, _call_ocr
+from unittest.mock import patch
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_vlm_ocr_keeps_high_resolution_input(self):
+        with patch('backend.runtime._qwen_answer', return_value='transcribed') as answer:
+            result = _call_ocr(Image.new('RGB', (640, 240)), 'Read visible text', {})
+        self.assertEqual(result['text'], 'transcribed')
+        self.assertEqual(answer.call_args.args[0].size, (1280, 480))
+        self.assertEqual(answer.call_args.kwargs['image_size'], 1280)
+
     def test_pipeline_reuses_region_outputs_for_depth_and_answer(self):
         calls = []
 

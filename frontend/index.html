@@ -3,43 +3,153 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>open-nano-banana · Local vision tasks</title>
-  <style>
-    :root{color-scheme:dark;--bg:#101313;--panel:#171c1b;--line:#2b3431;--text:#e8efeb;--muted:#9eaaa4;--accent:#b7f36b;--bad:#ff8178}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
-    main{max-width:1180px;margin:auto;padding:40px 24px 80px}.eyebrow{color:var(--accent);font:12px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}
-    h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.04em;line-height:1.02;margin:12px 0}p{color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(280px, .9fr) minmax(320px,1.1fr);gap:18px;margin-top:28px}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.preview{min-height:340px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#0d1110;border:1px dashed #46514b;position:relative}
-    .preview img{max-width:100%;max-height:560px;object-fit:contain}.preview .empty{color:var(--muted);text-align:center;padding:24px}.controls{display:grid;gap:14px;margin-top:16px}label{font-size:13px;color:var(--muted)}input[type=file],textarea{width:100%;margin-top:6px}textarea{min-height:100px;background:#101514;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
-    button{background:var(--accent);color:#10140b;border:0;border-radius:10px;padding:12px 16px;font-weight:750;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.subtle{font-size:12px;color:var(--muted)}
-    h2{font-size:16px;margin:0 0 12px}.stack{display:grid;gap:14px}.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#121716}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{font:11px ui-monospace,monospace;color:var(--accent);border:1px solid #425033;border-radius:100px;padding:3px 8px}.pill.error{color:var(--bad);border-color:#663a37}.output{white-space:pre-wrap;overflow-wrap:anywhere}.mask{max-width:100%;border-radius:8px;image-rendering:auto}.trace{display:grid;gap:8px}.trace-row{display:flex;justify-content:space-between;color:var(--muted);font:12px ui-monospace,monospace}.hidden{display:none}
-    @media(max-width:760px){main{padding:24px 14px 56px}.layout{grid-template-columns:1fr}.preview{min-height:240px}}
-  </style>
+  <meta name="theme-color" content="#171918">
+  <title>Open Nano Banana · Studio</title>
+  <link rel="stylesheet" href="/studio/style.css">
+  <script type="module" src="/studio/studio.js"></script>
 </head>
 <body>
-  <main><a style="color:inherit" href="/compare.html">LLM routing · Compare 10 prompts →</a>
-    <div class="eyebrow">Local-first · model-composed vision</div>
-    <h1>Ask an image.<br>Run only what it needs.</h1>
-    <p>Upload an image and a prompt. The local planner composes a small set of vision models and shows every task and result.</p>
-    <div class="layout">
-      <section class="panel">
-        <div class="preview" id="preview"><div class="empty">Choose an image to start.<br><span class="subtle">The image stays on this machine.</span></div></div>
-        <div class="controls">
-          <label>Image<input id="image" type="file" accept="image/*"></label>
-          <label>Prompt<textarea id="query" placeholder="e.g. Read the label on the nearest bottle"></textarea></label>
-          <button id="run">Run local pipeline</button>
-          <div class="subtle" id="status">Models load on first use. SAM 3 requires accepted model access terms.</div>
-        </div>
-      </section>
-      <section class="panel">
-        <div class="stack">
-          <div><h2>Planned tasks</h2><div class="stack" id="plan"><p class="subtle">Your task graph will appear here.</p></div></div>
-          <div><h2>Outputs</h2><div class="stack" id="outputs"><p class="subtle">Run a prompt to see model results.</p></div></div>
-          <div><h2>Execution</h2><div class="trace" id="trace"><span class="subtle">No tasks run yet.</span></div></div>
-        </div>
-      </section>
+  <header>
+    <details class="menu" id="mainMenu">
+      <summary title="Studio menu" aria-label="Studio menu">
+        <svg class="mark" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <path fill="currentColor" d="M25 2.7 29.1 4l-1 4c4.7 7.4.7 17.4-8.2 21.1C12 32.5 4 29.1 1.8 23.2c-.5-1.3.1-2.5 1.3-2.4 10.8 1 18.4-3.2 21.4-13z"/>
+          <path d="M6.1 24.1c8.2 3.6 19.3-2.7 20.1-12.8" stroke="#171918" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="m10 2 1.7 5.2L17 9l-5.3 1.7L10 16l-1.7-5.3L3 9l5.3-1.8z" fill="currentColor"/>
+        </svg>
+        <b>Open Nano Banana</b><i data-icon="chevron"></i>
+      </summary>
+      <div class="popover">
+        <button id="example"><i data-icon="image"></i>Open sample</button>
+        <button id="gridSample"><i data-icon="image"></i>Open OCR sample</button>
+        <button id="gridOCR"><i data-icon="type"></i>Extract text by grid</button>
+        <button id="reanalyze"><i data-icon="scan"></i>Detect layers again</button>
+        <a href="/pipeline.html" target="_blank"><i data-icon="activity"></i>Run local pipeline</a>
+        <a href="/compare.html" target="_blank"><i data-icon="compare"></i>Compare models</a>
+        <button id="help"><i data-icon="info"></i>Studio guide</button>
+      </div>
+    </details>
+    <span class="rule"></span>
+    <input aria-label="Document name" id="filename" value="Citrus splash" maxlength="64">
+    <div class="history">
+      <button id="undo" title="Undo (⌘Z)" aria-label="Undo" disabled><i data-icon="undo"></i></button>
+      <button id="redo" title="Redo (⇧⌘Z)" aria-label="Redo" disabled><i data-icon="redo"></i></button>
     </div>
+    <input hidden type="file" id="image" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp">
+    <button class="outline" id="open" aria-label="Open image"><i data-icon="upload"></i><span>Open image</span></button>
+    <details class="menu" id="exports">
+      <summary class="primary"><i data-icon="download"></i>Export<i data-icon="chevron"></i></summary>
+      <div class="popover right">
+        <button id="svg" data-export="svg"><i data-icon="layers"></i>Layered SVG</button>
+        <button id="png" data-export="png"><i data-icon="image"></i>Full image PNG</button>
+        <button id="partSVG" data-export="part"><i data-icon="type"></i>Selected layer SVG</button>
+        <button id="cut" data-export="layer"><i data-icon="cut"></i>Selected layer PNG</button>
+      </div>
+    </details>
+  </header>
+  <main>
+    <section class="workspace" aria-label="Image studio">
+      <nav aria-label="Canvas tools">
+        <div class="tools">
+          <button data-tool="select" aria-label="Select and move" title="Select and move (V)" aria-pressed="true"><i data-icon="cursor"></i></button>
+          <button data-tool="pan" aria-label="Pan" title="Pan (H)"><i data-icon="hand"></i></button>
+          <button data-tool="text" aria-label="Place text" title="Place text (T)"><i data-icon="type"></i></button>
+          <span class="rule"></span>
+          <button id="original" title="Show original" aria-label="Show original" aria-pressed="false"><i data-icon="compare"></i><span>Original</span></button>
+        </div>
+        <div class="tools">
+          <button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
+          <button id="zoom" title="Reset to fit" aria-label="Reset to fit">100%</button>
+          <button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
+          <span class="rule"></span>
+          <button id="fit" title="Fit to window (0)" aria-label="Fit to window"><i data-icon="fit"></i></button>
+        </div>
+      </nav>
+      <div id="viewport" data-tool="select">
+        <div id="frame">
+          <svg id="art" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editable image"></svg>
+          <img id="before" alt="Original photo">
+          <div id="glass" hidden></div>
+          <div id="outline" hidden><b></b><b></b><b></b><b></b><button id="handle" title="Drag to resize" aria-label="Drag to resize"></button></div>
+        </div>
+        <span id="tag" hidden></span>
+        <img id="pending" alt="Analyzing photo" hidden><div id="busy" role="status" hidden><span class="spinner"></span><span id="phase"></span><button id="cancel">Cancel</button></div>
+      </div>
+      <div id="dock">
+        <div id="response" hidden><span role="status" id="message"></span><a id="retry" hidden>Download again</a><button title="Dismiss" aria-label="Dismiss" id="dismiss"><i data-icon="x"></i></button></div>
+        <form id="composer">
+          <div class="line">
+            <i data-icon="sparkle"></i>
+            <input type="text" id="query" aria-label="Ask or edit" placeholder="Describe an edit or ask about the image…" autocomplete="off" maxlength="1000">
+            <button class="primary" id="run" aria-label="Send prompt" title="Send prompt (Enter)"><i data-icon="up"></i></button>
+          </div>
+          <div class="context">
+            <label class="choice"><span class="dot"></span><select aria-label="Model profile" id="profile"><option value="samtok">SAMTok v2 · 4B</option><option value="compact">Qwen3.5 · SAM 3</option></select><i data-icon="chevron"></i></label>
+            <button type="button" id="scope" title="Clear selection"></button>
+            <button type="button" aria-label="Prompt examples" title="Prompt examples" id="tips"><i data-icon="info"></i></button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <aside>
+      <section id="stack">
+        <div class="sectionHead"><i data-icon="layers"></i><h2>Layers</h2><span id="count"></span>
+          <button id="add" aria-label="Add text layer" title="Add text layer"><i data-icon="plus"></i></button>
+        </div>
+        <div id="layers"></div>
+      </section>
+      <section id="inspector">
+        <div class="sectionHead"><i data-icon="sliders"></i><h2>Adjustments</h2>
+          <button id="reset" title="Reset adjustments" aria-label="Reset adjustments"><i data-icon="reset"></i></button>
+        </div>
+        <p id="hint">Select an object on the canvas or choose a layer to edit it.</p>
+        <div id="properties" hidden>
+          <div id="typography" hidden>
+            <label>Text<input id="words" type="text" maxlength="500"></label>
+            <div class="line"><select aria-label="Font" id="font"><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Impact</option><option>Verdana</option></select>
+              <button id="bold" aria-label="Bold" title="Bold">B</button></div>
+          </div>
+          <div id="colorControls">
+            <div class="line"><label for="picker" id="colorLabel">Recolor</label><input id="hex" aria-label="Hex color" maxlength="7" placeholder="Original"></div>
+            <div id="colors"></div>
+          </div>
+          <div id="sliders"></div>
+          <div class="actions">
+            <button id="forward" title="Bring forward" aria-label="Bring forward"><i data-icon="forward"></i></button>
+            <button id="back" title="Send backward" aria-label="Send backward"><i data-icon="back"></i></button>
+            <button id="copy" title="Duplicate layer (⌘D)" aria-label="Duplicate layer"><i data-icon="copy"></i></button>
+            <button id="remove" title="Delete layer" aria-label="Delete layer"><i data-icon="trash"></i></button>
+          </div>
+        </div>
+      </section>
+      <footer><span id="dimensions"></span><span><i data-icon="monitor"></i>Local</span></footer>
+    </aside>
   </main>
-  <script src="/app.js" defer></script>
+  <dialog id="gridDialog">
+    <form id="gridForm">
+      <div class="sectionHead"><h2>Extract text by grid</h2><button type="button" id="closeGrid" aria-label="Close grid"><i data-icon="x"></i></button></div>
+      <p>Start with equal cells or set custom dividers. Keep each label inside a cell. Each printed line becomes a separate text layer above a repaired background.</p>
+      <div id="gridPreview"><img alt="Original grid preview" id="gridPhoto"><div id="cells"></div></div>
+      <div class="line gridSettings">
+        <label>Rows <input id="rows" type="number" min="1" max="36" required value="2"></label>
+        <label>Columns <input id="columns" type="number" min="1" max="36" required value="3"></label>
+        <button class="primary" id="extract">Extract</button>
+      </div>
+      <details id="dividers"><summary>Custom dividers in pixels</summary>
+        <p>Enter comma-separated positions from the left or top. Leave blank for equal spacing.</p>
+        <label>Column edges (x) <input id="xcuts"></label>
+        <label>Row edges (y) <input id="ycuts"></label>
+      </details>
+      <p id="gridNote"></p>
+    </form>
+  </dialog>
+  <dialog id="guide">
+    <div class="sectionHead"><h2>Studio guide</h2><button id="close" aria-label="Close guide"><i data-icon="x"></i></button></div>
+    <p>Open a photo or drop one on the canvas. The selected local model looks for objects and simple printed text. The sample uses saved masks. Switch models for future imports and prompts, or detect layers again.</p>
+    <p>Hover to preview a mask. Drag an object to move it, pull its lower-right corner to resize, or use the arrow keys to nudge it. Double-click text to edit. Try one request at a time.</p>
+    <div id="examples"></div>
+    <p>Background fill estimates missing pixels from nearby colors. Text uses an approximate font. SVG keeps photographic layers as embedded PNGs and typesets labels as editable text. For exact original lettering, export PNG before changing the label.</p>
+    <p>Edits run in this tab. Export before leaving. Generating new subjects and photorealistic replacements is unavailable.</p>
+  </dialog>
 </body>
 </html>

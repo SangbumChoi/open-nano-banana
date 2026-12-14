@@ -57,3 +57,20 @@ python evals/evaluator.py evals/cases.jsonl --base-dir .
 Keep personal or confidential images out of committed CI fixtures. Add a data-source and license note when a case uses externally sourced material.
 
 The current user-provided photo inputs and task prompts are in `domain_images/` and `domain_examples.json`. This is an input-only comparison set: `checks_pending` names the annotations still needed before numeric quality scores are meaningful. Keep the original photos in this folder; do not include personal or externally sourced images without contributor authorization and a license/source note. External lookups (maps, prices, social profiles) require frozen reference records to make results reproducible.
+
+### Uploaded prompt regression checks
+
+Run the normal unit suite with `python -m unittest discover -s tests`. It verifies that all uploaded photos are listed, their plans match the declared tasks, and the routing and retry logic preserves distinct targets. On the local model machine, run the following commands from the repo root.
+
+```sh
+python -m evals.compare --skip-baseline
+python -m evals.domain_audit
+```
+
+Omit `--skip-baseline` to include a direct answer for comparison. The GPU workflow also runs the audit after inference. Missing files, mismatched prompts, tool errors, changed retry identities, excessive calls, empty required masks, empty required OCR and missing final answers fail the audit. Read `comparisons/domain-audit.md` for each case and `comparisons/domain-audit.json` for structured results. To recheck only synthesis after changing its prompt, run `python -m evals.domain_answers` on complete traces for the same images and then rerun the audit. It preserves the first answer and raw OCR.
+
+The provisional points in `domain_probes.json` were visually selected from the upright photos at 640 pixels on the long side. Each tuple gives a descriptive name, a label pattern and x, y, radius in that preview. A proposal must have a matching label, score of at least 0.5 and mask pixels in the scaled square. Text checks ignore case, spacing and accents. Neither probes nor reference text are sent to a model. They are review aids pending owner annotations. A hit cannot validate the full contour, count, recipe, origin, address or identity. Partial misses and low confidence remain visible for review even when the required outputs exist.
+
+Use `python -m evals.compare --skip-baseline --case car-scratch` to rerun one photo. Repeat the case option to select several. For an independent prompt experiment run `python -m evals.domain_variants`. It saves alternate proposals under `outputs/domain-variants` and writes `comparisons/domain-variants.json` separately from the automatic results. The alternative terms were selected after inspecting the photos, so these experiments are diagnostic, not held-out accuracy measurements.
+
+Use `python -m evals.domain_audit --strict-spots` to make any missed provisional check return a nonzero exit code.

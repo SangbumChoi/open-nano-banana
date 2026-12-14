@@ -1,0 +1,24 @@
+# Inference-only dependencies for Apple Silicon. DA3 itself is installed separately
+# with --no-deps: its upstream full bundle includes CUDA-only xformers/export tools.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pillow>=10
+numpy>=1.26,<2
+torch>=2.6
+torchvision
+transformers>=5.6,<6
+accelerate>=1.2
+opencv-python<4.12
+einops
+omegaconf>=2.3,<2.4
+hydra-core>=1.3,<1.4
+addict
+evo
+e3nn
+moviepy==1.0.3
+trimesh
+plyfile<1.1.4
+pycolmap
+pillow-heif
+httpx>=0.27

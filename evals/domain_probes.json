@@ -1,0 +1,13 @@
+{
+  "food-ingredients": {"size":[360,640], "points":[["dark topping","bacon|meat|topping",168,348,4]]},
+  "subway-cable-lines": {"size":[480,640], "points":[["overhead bundle","cable|wire|bundle|pipe|conduit",144,231,8]], "text":"SOS"},
+  "jewelry-display": {"size":[480,640], "points":[["ring","ring",313,302,3],["pendant","necklace|pendant",317,422,4],["earring","earring",410,136,4]], "text":"acredo"},
+  "yeonhui-storefront": {"size":[480,640], "points":[["cafe sign","sign|name|letter|text|banner",235,218,7]], "text":"KAVÁRNA PRAHA"},
+  "korean-street-food": {"size":[480,640], "points":[["red rice cakes","tteok|rice cake",135,419,8],["dark slices","sundae|soondae|sausage",367,452,8],["fried food","fried|tempura|twigim",155,255,7]]},
+  "car-scratch": {"size":[480,640], "points":[["bumper scuff","scratch|scuff|damage|abrasion",178,347,6],["wheel arch scuff","scratch|scuff|damage|abrasion",409,364,6]]},
+  "traditional-garment": {"size":[640,640], "points":[["garment","garment|dress|tunic|robe|coat|shirt",267,288,6],["sleeve","sleeve|arm",493,53,7]]},
+  "high-contrast-concept-car": {"size":[640,480], "points":[["hood","car|vehicle|hood|bonnet",227,260,6],["grille","grill",276,321,5]]},
+  "grayscale-city": {"size":[640,640], "points":[["column","column|pillar|monument|statue|tower",457,168,5],["buildings","building|facade|structure",98,257,7]]},
+  "soccer-training": {"size":[640,480], "points":[["player","player|person|man|athlete",242,181,4],["ball in play","ball",219,233,3]]},
+  "manufacturing-line": {"size":[1920,1080], "points":[["near cap","cap|dropper|bulb",345,845,5],["crowded cap","cap|dropper|bulb",741,396,3],["right cap","cap|dropper|bulb",1478,350,3]]}
+}
