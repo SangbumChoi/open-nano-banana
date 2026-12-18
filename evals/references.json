@@ -1,0 +1,86 @@
+[
+  {
+    "id": "drones",
+    "source": "https://universe.roboflow.com/korki14/drones-srdze/images/8w5s5PyO61aMWmDbW0aD?queryText=&pageSize=100&startingIndex=0&browseQuery=true",
+    "provider": "Roboflow Universe",
+    "asset": "8w5s5PyO61aMWmDbW0aD",
+    "dataset": "korki14/drones-srdze",
+    "license": null,
+    "local": "drones.jpg",
+    "query": "Point to each visible drone. Exclude birds and clouds."
+  },
+  {
+    "id": "cars",
+    "source": "https://universe.roboflow.com/imagenes-lmahz/aerial-cars-rqcqh/images/1e8w9pa4nelCKA29HDob?queryText=&pageSize=100&startingIndex=0&browseQuery=true",
+    "provider": "Roboflow Universe",
+    "asset": "1e8w9pa4nelCKA29HDob",
+    "dataset": "imagenes-lmahz/aerial-cars-rqcqh",
+    "license": null,
+    "local": "cars.jpg",
+    "query": "Point to each visible car including partially visible cars at the frame edge."
+  },
+  {
+    "id": "robot",
+    "source": "https://universe.roboflow.com/sffood/robot-eqzvw/images/43w6wHM4tQ1maSSYNElq?queryText=&pageSize=100&startingIndex=0&browseQuery=true",
+    "provider": "Roboflow Universe",
+    "asset": "43w6wHM4tQ1maSSYNElq",
+    "dataset": "sffood/robot-eqzvw",
+    "license": null,
+    "local": "robot.jpg",
+    "query": "Point to each visible robot. Exclude people and background equipment."
+  },
+  {
+    "id": "pick",
+    "provider": "Hugging Face",
+    "source": "https://huggingface.co/datasets/lerobot/ucsd_pick_and_place_dataset/resolve/main/videos/observation.images.image/chunk-000/file-000.mp4",
+    "dataset": "lerobot/ucsd_pick_and_place_dataset",
+    "url": "https://huggingface.co/datasets/lerobot/ucsd_pick_and_place_dataset/resolve/5af7ee806291f5b95eafafe29eaf1d31012fcc03/videos/observation.images.image/chunk-000/file-000.mp4",
+    "license": "mit",
+    "local": "pick.mp4",
+    "sha256": "36a77a8cd0fa59d54666ac23bd5ca510b6c0b02d22eac9b90e9683c6f55fb17e",
+    "fps": 5,
+    "frames": [
+      0,
+      15,
+      30
+    ],
+    "query": "Which direction does the blue pot move from the first image to the last? Answer left or right.",
+    "expected": "right"
+  },
+  {
+    "id": "matcha",
+    "provider": "Hugging Face",
+    "source": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset",
+    "dataset": "SIGRoboticsUIUC/matcha-making-final-dataset",
+    "url": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset/resolve/a20f102658bd634c3004a51c84470bf9d21bd924/videos/observation.images.left/chunk-000/file-000.mp4",
+    "license": "apache-2.0",
+    "local": "matcha.mp4",
+    "sha256": "76bedd701996898d9edb1868f80fda28425c927d78fa046c6bac1c1169dce04a",
+    "fps": 30,
+    "frames": [
+      0,
+      60,
+      120
+    ],
+    "query": "How many opposing gripper jaws are visible at the bottom of the first image? Answer one or two.",
+    "expected": "two"
+  },
+  {
+    "id": "top",
+    "provider": "Hugging Face",
+    "source": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset",
+    "dataset": "SIGRoboticsUIUC/matcha-making-final-dataset",
+    "url": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset/resolve/a20f102658bd634c3004a51c84470bf9d21bd924/videos/observation.images.top_rgb/chunk-000/file-000.mp4",
+    "license": "apache-2.0",
+    "local": "top.mp4",
+    "sha256": "b548a662a77c968b57196ec05b390818aac441cbf42f188d70f361384e9b47bf",
+    "fps": 30,
+    "frames": [
+      0,
+      450,
+      900
+    ],
+    "query": "In the middle image, which robot arm reaches toward the bowl, the one entering from the left or right? Answer left or right.",
+    "expected": "right"
+  }
+]

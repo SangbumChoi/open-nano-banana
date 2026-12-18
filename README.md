@@ -2,6 +2,53 @@
 
 An open-source library for composing a small set of local vision models into useful image workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
+## Video tracking in Studio
+
+Choose **Video tracking** in the Studio menu or open
+[the local player](http://127.0.0.1:8000/tracking.html). Scrub by source
+frame, step between samples, or play at the sampling rate. Toggle boxes,
+masks and trails separately. Select an object in the list or click its box
+to isolate the track. Select it again to restore all tracks.
+
+| Source | Window from file start | Targets | Motion check |
+|---|---|---|---|
+| [UCSD pick and place](https://huggingface.co/datasets/lerobot/ucsd_pick_and_place_dataset) | 0–6 s, 2 fps | Blue pot and gripper | Both travel right, gripper above pot |
+| [Matcha overhead](https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset) | 0–16 s, 1 fps | Right gripper and central bowl | Gripper approaches bowl |
+| [Matcha left wrist](https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset) | 0–4 s, 2 fps | Two gripper fingers | Left and right identities stay ordered |
+
+The [source manifest](evals/references.json) pins the original videos and
+checksums. See [reference notes](evals/REFERENCES.md) for camera paths,
+licenses, frame QA and the three pending Roboflow image exports.
+
+### Reproduce the video checks
+
+Install the backend dependencies, use Transformers 5.27.1 and authenticate
+with Hugging Face using an account with access to facebook/sam3. The first
+run needs network access for missing models and videos. For the browser
+check install Node.js and Chromium through Playwright.
+
+```sh
+python -m pip install -r backend/requirements.txt transformers==5.27.1
+npm ci --prefix evals/dci --ignore-scripts
+(cd evals/dci && npx playwright install chromium)
+python -m evals.video_e2e
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+The loop verifies source bytes and runs new inference for frame QA and
+tracking. [Molmo3-4B](https://huggingface.co/allenai/Molmo3-4B) emits
+timestamped points and IDs for each target prompt. IDs are scoped by target.
+SAM 3 uses these points and the other targets as negative prompts. Boxes
+enclose the connected mask containing the point. Trails join successive
+observations without filling gaps. Missing masks show as points only.
+
+Open `outputs/tracking/review.html` for the portable player or read
+`outputs/tracking/audit.json` for per-target support and displacement.
+The tests check identity, mask containment, motion and browser controls.
+These short windows have no pixel-level ground truth. Gripper masks can
+include part of the arm or just one finger. Tracking does not run over the
+entire recording. Generated frames, videos and weights stay outside Git.
+
 ## Studio
 
 Run `sh run-local.sh` and open http://127.0.0.1:8000/. The citrus example uses
