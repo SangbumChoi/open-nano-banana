@@ -1,0 +1,33 @@
+:root{font:14px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color-scheme:dark;--accent:#c2f57e;--line:#303431;background:#101211;color:#f3f5f3}
+*{box-sizing:border-box}
+body,h2{margin:0}
+header,.toolbar,.transport,button,label{display:flex;align-items:center;gap:12px}
+header{height:62px;padding:0 24px;background:#191b1a;border-bottom:1px solid var(--line);font-weight:600}
+header span{padding-left:18px;border-left:1px solid #444}
+header small{margin-left:auto}
+a{color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+a:hover{text-decoration:underline}
+main{max-width:1500px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+section{padding:20px 24px;min-width:0}
+aside{background:#191b1a;min-height:calc(100dvh - 62px);padding:24px 18px;border-left:1px solid var(--line)}
+.toolbar,.transport{justify-content:space-between}
+.stage{position:relative;margin:15px 0;display:grid;place-items:center;background:radial-gradient(#303431 .8px,transparent 1px) 0 0/16px 16px;height:min(73dvh,850px);overflow:hidden}
+canvas{display:block;max-width:100%;max-height:100%;cursor:crosshair;position:absolute;inset:0;margin:auto}
+#status{position:absolute;text-align:center;background:#191b1a;padding:12px;border-radius:10px}
+#status:empty{display:none}
+button,select{font:inherit;color:inherit;background:#212422;border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
+select{min-width:0}
+button:hover,select:hover{border-color:#a0a6a2}
+button[aria-pressed=true]{border-color:var(--color);background:#282d29}
+#play{background:var(--accent);color:#101211;width:70px;justify-content:center;font-weight:600}
+#seek{flex:1;min-width:0}
+input{accent-color:var(--accent);cursor:pointer}
+output,small,#camera{font-variant-numeric:tabular-nums;color:#b7beb9;font-size:12px}
+output{white-space:nowrap}
+h2{font-size:15px;margin-bottom:14px}
+h2:not(:first-child){border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+#objects button{width:100%;margin:8px 0;display:grid;text-align:left;grid-template-columns:10px auto;gap:2px 10px}
+#objects button:before{content:"";background:var(--color);width:10px;height:10px;border-radius:50%}
+#objects small{grid-column:2}
+label{padding:6px 0}
+@media(max-width:760px){main{display:block}aside{min-height:0;border-top:1px solid var(--line)}header,section,aside{padding:12px}.stage{height:min(46dvh,92vw)}.transport,.toolbar{gap:6px}button,select{padding:8px}header small{display:none}}

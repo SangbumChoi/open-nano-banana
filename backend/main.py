@@ -133,5 +133,16 @@ from backend.studio import router as studio_router
 app.include_router(studio_router)
 
 
+@app.get("/studio/tracks/{name}")
+def track_scene(name: str):
+    from fastapi.responses import FileResponse
+    if name not in ('pick','top','matcha'):
+        raise HTTPException(404,"Unknown tracking sequence")
+    file = EVAL.parent/'outputs/tracking'/f'{name}.studio.json'
+    if not file.is_file():
+        raise HTTPException(404,"Tracking output unavailable. Run python -m evals.video_e2e")
+    return FileResponse(file,media_type="application/json",headers={"Cache-Control":"no-store"})
+
+
 app.mount("/photos", StaticFiles(directory=EVAL / "domain_images"), name="photos")
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "frontend", html=True), name="frontend")

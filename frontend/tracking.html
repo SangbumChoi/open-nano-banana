@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video tracking · Open Nano Banana</title>
+<link rel="stylesheet" href="/studio/tracking.css">
+</head>
+<body>
+<header><a href="/" aria-label="Return to Studio">‹ Studio</a><span>Video tracking</span><small>Molmo3 · SAM 3</small></header>
+<main>
+<section>
+<div class="toolbar"><select id="clip" aria-label="Sequence">
+<option value="pick">Pick and place · kitchen</option>
+<option value="top">Matcha · overhead</option>
+<option value="matcha">Matcha · left wrist</option>
+</select><output id="sample"></output></div>
+<div class="stage"><canvas aria-label="Tracked video frame" id="frame"></canvas><p id="status" role="status"></p></div>
+<div class="transport">
+<button id="play">Play</button>
+<button id="prev" aria-label="Previous sample">‹</button>
+<input type="range" id="seek" min="0" value="0" aria-label="Sample time">
+<button id="next" aria-label="Next sample">›</button>
+<output id="clock"></output>
+</div>
+</section>
+<aside>
+<h2>Objects</h2><output id="counts"></output><div id="objects"></div>
+<h2>Overlays</h2>
+<label><input type="checkbox" checked id="boxes">Bounding boxes</label>
+<label><input type="checkbox" checked id="masks">Segmentation masks</label>
+<label><input type="checkbox" checked id="paths">Movement trails</label>
+<h2>Source</h2>
+<a id="source" target="_blank" rel="noopener"></a>
+<p id="camera"></p>
+<small id="detail"></small>
+</aside>
+</main>
+<script type="module" src="/studio/tracking.js"></script>
+</body></html>

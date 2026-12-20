@@ -1,6 +1,114 @@
 # open-nano-banana
 
-An open-source library for composing a small set of local vision models into useful image workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
+An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
+
+## Full-length video tracking and counting
+
+[English demos, frame counts, ID trajectories and verification](docs/full/README.md)
+
+[![24 numbered drones in the full-length tracking export](docs/full/formation.jpg)](docs/full/d0.mp4)
+
+| Recording | Frames processed | Detector |
+|---|---:|---|
+| [Manufacturing line](docs/full/m1.mp4) | 1,310 / 1,310 | YOLO11n + Grounding DINO Tiny |
+| [Multi-drone flight](docs/full/d0.mp4) | 8,916 / 8,916 | Drone YOLO11n + stage light markers |
+| [Aerial traffic across the whole frame](docs/full/p0.mp4) | 937 / 937 | VisDrone YOLO26s |
+
+The full-length runner processes every decoded frame. It counts distinct
+observed IDs per frame and leaves missed detections empty. IDs are local
+to a continuous shot. Cuts, occlusions and re-entry prevent a verified
+count of unique physical objects across an entire recording.
+
+Run `python -m evals.full_loop all` for fresh inference after
+[setup](docs/full/README.md#reproduce). Check the published counts with
+`python -m evals.check_full_exports` using only Python 3.12.
+
+## Studio video demos
+
+[Watch the full English demo (MP4)](docs/demos/studio.mp4) or choose a clip below.
+The preview shows actual Molmo3 tracks and SAM 3 masks. Playback is paced for
+review, and the Studio clock shows the original video time.
+
+[![Studio tracking a pot, a running dog, a kettle and a robot gripper](docs/demos/preview.gif)](docs/demos/studio.mp4)
+
+| Domain | Watch the clip | What to look for |
+|---|---|---|
+| Manufacturing | [Bottling line](docs/demos/bottling.mp4) | See how a fifth bottle is recovered behind the machinery. |
+| Drone tracking | [Flight training](docs/demos/drone.mp4) | Follow one drone through descent and ascent. |
+| Aerial traffic | [Chicago interchange](docs/demos/traffic.mp4) | Count three cars inside the highlighted road segment and isolate one ID. |
+| Robotics | [Pick and place](docs/demos/robotics.mp4) | Turn on masks and trails, then isolate the blue pot. |
+| Animal motion | [Dog in motion](docs/demos/dog.mp4) | Follow the dog as it turns and jumps. |
+| Everyday activities | [Pouring coffee](docs/demos/coffee.mp4) | Compare the moving kettle with the blue mug. |
+| Food preparation | [Making matcha](docs/demos/matcha.mp4) | Switch from the overhead view to the individual gripper jaws on the wrist camera. |
+| Developer workflow | [Offline CLI result](docs/demos/cli-pick.mp4) | Scrub a local MP4 export starting one second into the recording. |
+
+[Watch the English tracking and counting demo](docs/demos/counting.mp4) · [Frame-level results](docs/demos/counts.json)
+
+Across 21 sampled frames, Molmo3 returned 54 of 55 expected observations.
+Optical flow and a new SAM 3 mask recovered the partially hidden bottle in
+the last sample. Counts cover the displayed windows and crops only.
+[Video sources, sampling and reproduction commands](docs/demos/README.md)
+
+## CLI and Python SDK
+
+[Install and run local inference](docs/inference.md) on your own images and videos.
+From the repository root, run these commands after setup.
+
+```sh
+python -m inference image photo.jpg --question 'What objects are visible?'
+python -m inference video clip.mp4 --target 'the robot gripper' --out outputs/my-clip
+```
+
+Open `outputs/my-clip/review.html` offline or read `tracks.json` in your application.
+Video inference defaults to the first four seconds at two samples per second.
+Use `--start`, `--duration` and `--fps` to choose the window.
+
+## Video tracking in Studio
+
+Choose **Video tracking** in the Studio menu or open
+[the local player](http://127.0.0.1:8000/tracking.html). Scrub by source
+frame, step between samples, or play at the sampling rate. Toggle boxes,
+masks and trails separately. Select an object in the list or click its box
+to isolate the track. Select it again to restore all tracks.
+
+| Source | Window from file start | Targets | Motion check |
+|---|---|---|---|
+| [UCSD pick and place](https://huggingface.co/datasets/lerobot/ucsd_pick_and_place_dataset) | 0–6 s, 2 fps | Blue pot and gripper | Both travel right, gripper above pot |
+| [Matcha overhead](https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset) | 0–16 s, 1 fps | Right gripper and central bowl | Gripper approaches bowl |
+| [Matcha left wrist](https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset) | 0–4 s, 2 fps | Two gripper fingers | Left and right identities stay ordered |
+
+The [source manifest](evals/references.json) pins the original videos and
+checksums. See [reference notes](evals/REFERENCES.md) for camera paths,
+licenses, frame QA and the three pending Roboflow image exports.
+
+### Reproduce the video checks
+
+Install the backend dependencies, use Transformers 5.27.1 and authenticate
+with Hugging Face using an account with access to facebook/sam3. The first
+run needs network access for missing models and videos. For the browser
+check install Node.js and Chromium through Playwright.
+
+```sh
+python -m pip install -r backend/requirements.txt transformers==5.27.1
+npm ci --prefix evals/dci --ignore-scripts
+(cd evals/dci && npx playwright install chromium)
+python -m evals.video_e2e
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+The loop verifies source bytes and runs new inference for frame QA and
+tracking. [Molmo3-4B](https://huggingface.co/allenai/Molmo3-4B) emits
+timestamped points and IDs for each target prompt. IDs are scoped by target.
+SAM 3 uses these points and the other targets as negative prompts. Boxes
+enclose the connected mask containing the point. Trails join successive
+observations without filling gaps. Missing masks show as points only.
+
+Open `outputs/tracking/review.html` for the portable player or read
+`outputs/tracking/audit.json` for per-target support and displacement.
+The tests check identity, mask containment, motion and browser controls.
+These short windows have no pixel-level ground truth. Gripper masks can
+include part of the arm or just one finger. Tracking does not run over the
+entire recording. Generated frames, videos and weights stay outside Git.
 
 ## Studio
 

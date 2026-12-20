@@ -1,0 +1,35 @@
+{
+  "m1": {
+    "source": "https://commons.wikimedia.org/wiki/File:Cha%C3%AEne_embouteillage_effervescent.ogv",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Cha%C3%AEne_embouteillage_effervescent.ogv",
+    "author": "Olivier Lemoine",
+    "license": "CC BY-SA 4.0",
+    "sha256": "563bc3f91bb595d17405a03b553dc09ccd5099e27ffcb0ff367f90ac142d63cd",
+    "start": 24,
+    "duration": 2,
+    "filters": "crop=1080:1080:0:640,scale=576:576",
+    "target": "all the dark glass bottles"
+  },
+  "d2": {
+    "source": "https://commons.wikimedia.org/wiki/File:BLM_drone_training_(34216006294).webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/BLM_drone_training_%2834216006294%29.webm",
+    "author": "BLM Oregon & Washington",
+    "license": "Public domain",
+    "sha256": "a9a127ba15222b0de2de5b3fc016438049541b128599664d5da5332020e366a0",
+    "start": 13,
+    "duration": 4,
+    "filters": "scale=768:-2",
+    "target": "the flying drone"
+  },
+  "p0": {
+    "source": "https://commons.wikimedia.org/wiki/File:Jane_M._Byrne_Interchange_Traffic.webm",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Jane_M._Byrne_Interchange_Traffic.webm",
+    "author": "Sea Cow",
+    "license": "CC BY-SA 4.0",
+    "sha256": "f9cc9b37426aa60bc4f12f1fcfd64c577d805543cf8be45e3fcd7795f6bce3a1",
+    "start": 16,
+    "duration": 3,
+    "filters": "crop=372:90:1060:700,scale=744:180",
+    "target": "all the cars"
+  }
+}
