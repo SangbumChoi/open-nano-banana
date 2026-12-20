@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const canvas=$('frame'),ctx=canvas.getContext('2d')
-const colors=['#c2f57e','#55deff','#ffad73','#e59bff']
+const colors=['#c2f57e','#55deff','#ffad73','#e59bff','#ff8399']
 let scene,index=0,selected=null,timer,request=0
 const controlIds=['seek','play','prev','next','boxes','paths','masks']
 async function decode(data,format){
@@ -36,6 +36,7 @@ function draw(n){
   if(!scene)return
   index=Math.min(scene.frames.length-1,Math.max(0,n))
   const frame=scene.frames[index]
+  $('counts').textContent=frame.items.length+' in frame · '+scene.ids.length+' unique IDs in clip'
   $('seek').value=index
   $('sample').textContent='Frame '+frame.index+' · '+scene.rate+' fps'
   $('clock').textContent=frame.time.toFixed(1)+' / '+scene.frames.at(-1).time.toFixed(1)+' s'
@@ -73,6 +74,16 @@ function draw(n){
       ctx.beginPath()
       ctx.arc(...item.point,scene.width/145,0,2*Math.PI)
       ctx.fill();ctx.strokeStyle='#101211';ctx.stroke()
+      const size=scene.width/37
+      const x=Math.min(scene.width-size,Math.max(size,item.point[0]+size))
+      const y=Math.min(scene.height-size,Math.max(size,item.point[1]-size))
+      ctx.beginPath()
+      ctx.arc(x,y,size*.73,0,2*Math.PI)
+      ctx.fillStyle=color;ctx.fill();ctx.stroke()
+      ctx.fillStyle='#101211'
+      ctx.font='bold '+size+'px system-ui'
+      ctx.textAlign='center';ctx.textBaseline='middle'
+      ctx.fillText(track.number,x,y)
     }
   }
   ctx.restore()
@@ -97,12 +108,12 @@ async function load(){
   $('objects').replaceChildren()
   canvas.hidden=true
   for(const key of controlIds)$(key).disabled=true
-  for(const key of ['detail','sample','clock','source','camera'])$(key).textContent=''
+  for(const key of ['counts','detail','sample','clock','source','camera'])$(key).textContent=''
   $('status').textContent='Loading tracked frames…'
   try{
     const data=await sequence($('clip').value)
     const keys=[...new Set(data.frames.flatMap(f=>f.items.map(i=>i.id)))]
-    data.ids=keys.map((id,i)=>({id,color:colors[i%colors.length]}))
+    data.ids=keys.map((id,i)=>({id,number:i+1,color:colors[i%colors.length]}))
     await Promise.all(data.frames.map(async f=>{
       f.photo=await decode(f.image,'jpeg')
       for(const item of f.items)if(item.mask)item.tile=await makeMask(item,data.ids.find(t=>t.id===item.id).color)
@@ -115,7 +126,7 @@ async function load(){
       track.button=b
       b.style.setProperty('--color',track.color)
       const label=data.targets[track.id.split('-')[0]].replace(/^the /,'')
-      b.textContent=label[0].toUpperCase()+label.slice(1)
+      b.textContent='#'+track.number+'  '+label[0].toUpperCase()+label.slice(1)
       b.append(document.createElement('small'))
       b.onclick=()=>choose(track.id)
       $('objects').append(b)

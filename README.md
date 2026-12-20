@@ -12,12 +12,20 @@ review, and the Studio clock shows the original video time.
 
 | Domain | Watch the clip | What to look for |
 |---|---|---|
+| Manufacturing | [Bottling line](docs/demos/bottling.mp4) | See how a fifth bottle is recovered behind the machinery. |
+| Drone tracking | [Flight training](docs/demos/drone.mp4) | Follow one drone through descent and ascent. |
+| Aerial traffic | [Chicago interchange](docs/demos/traffic.mp4) | Count three cars inside the highlighted road segment and isolate one ID. |
 | Robotics | [Pick and place](docs/demos/robotics.mp4) | Turn on masks and trails, then isolate the blue pot. |
 | Animal motion | [Dog in motion](docs/demos/dog.mp4) | Follow the dog as it turns and jumps. |
 | Everyday activities | [Pouring coffee](docs/demos/coffee.mp4) | Compare the moving kettle with the blue mug. |
 | Food preparation | [Making matcha](docs/demos/matcha.mp4) | Switch from the overhead view to the individual gripper jaws on the wrist camera. |
 | Developer workflow | [Offline CLI result](docs/demos/cli-pick.mp4) | Scrub a local MP4 export starting one second into the recording. |
 
+[Watch the English tracking and counting demo](docs/demos/counting.mp4) · [Frame-level results](docs/demos/counts.json)
+
+Across 21 sampled frames, Molmo3 returned 54 of 55 expected observations.
+Optical flow and a new SAM 3 mask recovered the partially hidden bottle in
+the last sample. Counts cover the displayed windows and crops only.
 [Video sources, sampling and reproduction commands](docs/demos/README.md)
 
 ## CLI and Python SDK

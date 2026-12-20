@@ -73,3 +73,23 @@ save_video(scene, "outputs/sdk-pick")
   connected candidate passes filtering. Missing observations are left
   absent. A target with no tracks raises a runtime error and the CLI exits
   with a nonzero status.
+
+## Count tracked objects
+
+Video mode includes `scene["counts"]["per_frame"]` and
+`scene["counts"]["unique_ids"]`. Studio shows the current count and the
+total number of distinct IDs across the window. Selecting one track only
+changes the overlay. Separate prompts can refer to the same object, so use
+one plural prompt per class for counting. ID switches can inflate totals.
+
+```sh
+python -m inference video line.mp4 --target 'all the dark glass bottles' \
+  --duration 2 --fps 2 --recover-gaps --out outputs/line
+```
+
+The optional flag (Python `recover_gaps=True`) keeps `raw_counts` and
+attempts one step of forward/backward optical flow from a previously
+observed mask. It requires a new SAM 3 mask before reusing an absent ID.
+Recovered items have `recovered="flow+sam3"` and cannot seed another
+recovery. A departing object can still be mistaken for a nearby object.
+The default leaves missed detections absent.

@@ -43,3 +43,37 @@ including those with no observations. No missing positions were interpolated.
 
 For robotics and matcha, run [the reference loop](../../README.md#reproduce-the-video-checks).
 For the CLI clip, use the [pick-and-place command](../inference.md#cli).
+
+## Manufacturing, drone flight and aerial traffic
+
+[Watch the English counting demo](counting.mp4) · [Frame-level predictions](counts.json) · [Source hashes and exact FFmpeg crops](../../evals/field_videos.json)
+
+| Video and source | Time in original | Frames at 2 Hz | Unique IDs | Raw observations | After recovery |
+|---|---|---:|---:|---:|---:|
+| [Bottling line](bottling.mp4) · [Olivier Lemoine, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cha%C3%AEne_embouteillage_effervescent.ogv) | 24–26 s | 5 | 5 | 24/25 | 25/25 |
+| [Drone](drone.mp4) · [BLM Oregon & Washington, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BLM_drone_training_%2834216006294%29.webm) | 13–17 s | 9 | 1 | 9/9 | 9/9 |
+| [Traffic](traffic.mp4) · [Sea Cow, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jane_M._Byrne_Interchange_Traffic.webm) | 16–19 s | 7 | 3 | 21/21 | 21/21 |
+
+The bottle and traffic clips and the combined counting demo are available
+under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The BLM source is public domain. Changes include cropping, sampling,
+resizing, silent playback, English captions and visual annotations.
+
+The cropped bottle view includes the partial bottle at the right edge.
+The traffic clip covers only the highlighted elevated road segment.
+The drone example tests one flight, so it does not establish multi-drone
+accuracy. Times in the player are relative to each excerpt.
+
+After [setup](../inference.md), install FFmpeg and curl and run
+`python -m evals.field_videos --fresh` from the project root. This downloads
+missing originals, verifies SHA-256, prepares constant-rate excerpts and runs
+fresh tracking and segmentation. The bottling test also retries missing IDs
+using optical flow and SAM 3. Run without `--fresh` to audit existing results.
+Open `outputs/field/{m1,d2,p0}-review/review.html` for the corresponding player.
+
+The [audit](../../evals/field_videos.py) compares predictions with manually
+reviewed landmarks after inference. It checks sample times, distinct IDs,
+left-to-right identity order (no crossings in these clips), point support,
+tight boxes and mask proximity within four pixels at the review resolution.
+These are short, selected clips. Landmark proximity does not measure mask IoU
+or continuous tracking between samples.

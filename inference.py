@@ -45,7 +45,7 @@ def sample(path, start, duration, fps):
         cap.release()
 
 
-def track_video(path, targets, *, start=0, duration=4, fps=2):
+def track_video(path, targets, *, start=0, duration=4, fps=2, recover_gaps=False):
     """Return a Studio scene with absolute source timestamps and per-target IDs."""
     if isinstance(targets, str):
         targets = [targets]
@@ -60,7 +60,13 @@ def track_video(path, targets, *, start=0, duration=4, fps=2):
               for key, label in labels.items()}
     del processor, model
     raw = dict(source=source, indices=indices, rate=fps, model=MODEL, revision=REVISION, tracks=tracks)
-    return segment(raw, video, labels, *load_sam())
+    sam = load_sam()
+    scene = segment(raw, video, labels, *sam)
+    if recover_gaps:
+        from evals.track_recovery import recover
+        scene['raw_counts'] = scene['counts']
+        recover(scene, *sam)
+    return scene
 
 
 def save_video(scene, directory):
@@ -82,14 +88,18 @@ def main():
     video.add_argument('--start', type=float, default=0, help='Start in seconds')
     video.add_argument('--duration', type=float, default=4, help='Window in seconds')
     video.add_argument('--fps', type=int, default=2)
+    video.add_argument('--recover-gaps', action='store_true',
+                       help='Try one-step optical flow and SAM 3 recovery for missing IDs')
     video.add_argument('--out', type=Path, required=True)
     args = cli.parse_args()
     try:
         if args.command == 'image':
             print(ask_image(args.path, args.question))
         else:
-            scene = track_video(args.path, args.target, start=args.start, duration=args.duration, fps=args.fps)
+            scene = track_video(args.path, args.target, start=args.start, duration=args.duration, fps=args.fps,
+                                recover_gaps=args.recover_gaps)
             save_video(scene, args.out)
+            print(json.dumps(scene['counts']))
             print(args.out/'review.html')
     except (ValueError, OSError, RuntimeError, cv2.error) as error:
         cli.error(str(error))

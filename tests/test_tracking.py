@@ -3,11 +3,29 @@ from unittest.mock import patch
 import numpy as np
 from fastapi.testclient import TestClient
 from backend.main import app
-from evals.track_masks import select_mask,encode
+from evals.track_masks import track_counts,select_mask,encode
 from evals.track_audit import audit
 
 
 class Tracks(unittest.TestCase):
+    def test_count_tracks_across_gaps(self):
+        frames = [dict(items=[dict(id=i) for i in ids])
+                  for ids in [('a-0','a-1'),(),('a-1','b-0')]]
+        self.assertEqual(track_counts(frames),dict(per_frame=[2,0,2],unique_ids=3))
+
+    def test_recovery_does_not_chain(self):
+        from evals.track_recovery import recover
+        image = encode(np.zeros((32,32,3),np.uint8))
+        mask = np.zeros((1,1,32,32),bool)
+        mask[0,0,8:16,8:16] = True
+        old = dict(id='t0-1',mask='present',area=64)
+        frames = [dict(image=image,items=items) for items in ([old],[],[])]
+        with patch('evals.track_recovery.follow',return_value=[12,12]), \
+             patch('evals.track_recovery.predict',return_value=(mask,[[.9]])):
+            result = recover(dict(frames=frames),None,None)
+        self.assertEqual(result['counts'],dict(per_frame=[1,1,0],unique_ids=1))
+        self.assertEqual(frames[1]['items'][0]['recovered'],'flow+sam3')
+
     def test_point_connected_component(self):
         masks = np.zeros((2,20,20),bool)
         masks[:,1:6,1:6]=True

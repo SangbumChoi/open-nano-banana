@@ -62,6 +62,12 @@ def build(name,processor,model):
     tmp.replace(path)
 
 
+def track_counts(frames):
+    """IDs are scoped to one prompt and clip. Missing detections stay absent."""
+    sets = [{item['id'] for item in frame['items']} for frame in frames]
+    return dict(per_frame=[len(ids) for ids in sets], unique_ids=len(set().union(*sets)))
+
+
 def segment(raw,video,targets,processor,model):
     indices = raw['indices']
     name = raw['source']['id']
@@ -99,7 +105,7 @@ def segment(raw,video,targets,processor,model):
                            image=encode(image[:,:,::-1],'.jpg'),items=items))
         print(name,i,[(r['id'],r.get('box')) for r in items],flush=True)
     return dict(source=raw['source'],model=raw['model'],revision=raw['revision'],sam=SAM,
-                  sam_revision=SAM_REV,width=w,height=h,rate=rate,frames=output,targets=targets)
+                  sam_revision=SAM_REV,width=w,height=h,rate=rate,counts=track_counts(output),frames=output,targets=targets)
 
 
 def load_sam():
