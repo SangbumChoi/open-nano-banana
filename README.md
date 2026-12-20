@@ -2,6 +2,24 @@
 
 An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
+## Studio video demos
+
+[Watch the full English demo (MP4)](docs/demos/studio.mp4) or choose a clip below.
+The preview shows actual Molmo3 tracks and SAM 3 masks. Playback is paced for
+review, and the Studio clock shows the original video time.
+
+[![Studio tracking a pot, a running dog, a kettle and a robot gripper](docs/demos/preview.gif)](docs/demos/studio.mp4)
+
+| Domain | Watch the clip | What to look for |
+|---|---|---|
+| Robotics | [Pick and place](docs/demos/robotics.mp4) | Turn on masks and trails, then isolate the blue pot. |
+| Animal motion | [Dog in motion](docs/demos/dog.mp4) | Follow the dog as it turns and jumps. |
+| Everyday activities | [Pouring coffee](docs/demos/coffee.mp4) | Compare the moving kettle with the blue mug. |
+| Food preparation | [Making matcha](docs/demos/matcha.mp4) | Switch from the overhead view to the individual gripper jaws on the wrist camera. |
+| Developer workflow | [Offline CLI result](docs/demos/cli-pick.mp4) | Scrub a local MP4 export starting one second into the recording. |
+
+[Video sources, sampling and reproduction commands](docs/demos/README.md)
+
 ## CLI and Python SDK
 
 [Install and run local inference](docs/inference.md) on your own images and videos.
