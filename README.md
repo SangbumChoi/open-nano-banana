@@ -2,6 +2,22 @@
 
 An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
+## Bottling line · semantic verification and Re-ID
+
+[![English before-and-after comparison showing two filtered machine parts and one estimated bottle position](docs/verified/preview.jpg)](docs/verified/verified.mp4)
+
+[Watch the full English comparison](docs/verified/verified.mp4) · [Method, sources and results](docs/verified/README.md) · [Per-frame IDs](docs/verified/verified.csv)
+
+At **32.82 s**, the filter removes two machine detections. Blue estimates
+stay out of the observed count. Across all 1,310 frames, the pipeline
+estimated 172 of 716 missing positions on retained tracks. On 59 selected
+review points, it rejected all nine machine parts and kept 49 of 50 bottles.
+In a separate dropout test, 406 of 480 withheld boxes met the IoU threshold of
+0.5, up from 378 with motion alone. These checks use detector boxes as a
+proxy for localization. Long occlusions still break identity continuity.
+
+Run `python -m evals.bottle_pipeline` to repeat inference from the source video.
+
 ## Full-length video tracking and counting
 
 [English demos, frame counts, ID trajectories and verification](docs/full/README.md)

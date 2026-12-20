@@ -1,0 +1,44 @@
+{
+  "frames": 1310,
+  "raw_segments": 98,
+  "kept_segments": 75,
+  "joins": {},
+  "counts": {
+    "excluded": 357,
+    "observed": 2944,
+    "flow": 111,
+    "estimated_with_mask": 33,
+    "search": 53,
+    "template": 8
+  },
+  "gaps": 260,
+  "missing": 716,
+  "motion_candidates": 153,
+  "motion_closed": 95,
+  "estimated": 172,
+  "closed": 98,
+  "id_probe": {
+    "trials": 483,
+    "correct": 478,
+    "abstained": 5
+  },
+  "review": {
+    "machine": {
+      "points": 9,
+      "matched": 9,
+      "kept": 0
+    },
+    "bottle": {
+      "points": 50,
+      "matched": 50,
+      "kept": 49
+    }
+  },
+  "dropout": {
+    "withheld": 480,
+    "motion_proposed": 381,
+    "motion_iou50": 378,
+    "verified_proposed": 409,
+    "verified_iou50": 406
+  }
+}

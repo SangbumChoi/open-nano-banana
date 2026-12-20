@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
@@ -12,7 +13,7 @@ import numpy as np
 from evals.references import digest
 
 ROOT = Path(__file__).resolve().parents[1] / "outputs"
-OUT = ROOT / "full"
+OUT = Path(os.environ.get("BANANA_EVAL_OUT", ROOT / "full"))
 HASHES = {
     "traffic32": "5c846463c76216fa2bd3a8e49463ff465750ad72293426cbb943d2d0445752be",
     "drone": "63ec239e004cdb416a8e0f3296af387dc82702b14f0d63f1548c70d96bed72e8",
