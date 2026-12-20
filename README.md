@@ -2,6 +2,27 @@
 
 An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
+## Full-length video tracking and counting
+
+[English demos, frame counts, ID trajectories and verification](docs/full/README.md)
+
+[![24 numbered drones in the full-length tracking export](docs/full/formation.jpg)](docs/full/d0.mp4)
+
+| Recording | Frames processed | Detector |
+|---|---:|---|
+| [Manufacturing line](docs/full/m1.mp4) | 1,310 / 1,310 | YOLO11n + Grounding DINO Tiny |
+| [Multi-drone flight](docs/full/d0.mp4) | 8,916 / 8,916 | Drone YOLO11n + stage light markers |
+| [Aerial traffic across the whole frame](docs/full/p0.mp4) | 937 / 937 | VisDrone YOLO26s |
+
+The full-length runner processes every decoded frame. It counts distinct
+observed IDs per frame and leaves missed detections empty. IDs are local
+to a continuous shot. Cuts, occlusions and re-entry prevent a verified
+count of unique physical objects across an entire recording.
+
+Run `python -m evals.full_loop all` for fresh inference after
+[setup](docs/full/README.md#reproduce). Check the published counts with
+`python -m evals.check_full_exports` using only Python 3.12.
+
 ## Studio video demos
 
 [Watch the full English demo (MP4)](docs/demos/studio.mp4) or choose a clip below.

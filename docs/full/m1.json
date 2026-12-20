@@ -1,0 +1,25 @@
+{
+  "frames": 1310,
+  "joined": 4,
+  "frames_with_tracks": 1009,
+  "peak": 8,
+  "observations": 3301,
+  "track_segments": 98,
+  "links": 3203,
+  "reversible": 3026,
+  "gap_links": 348,
+  "detections": 9354,
+  "cuts": [],
+  "additional_model": "IDEA-Research/grounding-dino-tiny@a2bb814dd30d776dcf7e30523b00659f4f141c71",
+  "source": "https://commons.wikimedia.org/wiki/File:Cha%C3%AEne_embouteillage_effervescent.ogv",
+  "source_sha256": "563bc3f91bb595d17405a03b553dc09ccd5099e27ffcb0ff367f90ac142d63cd",
+  "detector": "https://huggingface.co/webnn/yolo11n/resolve/9c5acfdd74aaff2d0f47c51b878506361039a51f/onnx/yolo11n.onnx",
+  "detector_sha256": "7d8fd1717d9d5bbab6986cd134afb620649c7a394303d55b1e09fc00804cc5c1",
+  "sha256": {
+    "m1.jsonl": "d6c01c342a80890f62cd2913e20c7ebdb9dd902acaac58cb0ebcaadea7013264",
+    "m1.jsonl.gz": "e77dedb779e10c7ed56af6ed8b359f3b06344a87df868cb3dbae99c49f75c298",
+    "m1.csv": "edd915ed496812aa1d1c180666e0d9488195e9fb83e23b94600fed4aa71b4148",
+    "m1.mp4": "754194d8deae444d59c89b817908aedf53f648ce8bdccbbbe38163f965ef13e8",
+    "bottles.jsonl": "2b7c1435f783ec03f04ed434c079ef1d70240298cf702a8a637636e22f7bd4da"
+  }
+}

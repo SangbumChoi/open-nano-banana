@@ -1,0 +1,23 @@
+{
+  "frames": 937,
+  "joined": 97,
+  "frames_with_tracks": 937,
+  "peak": 193,
+  "observations": 130547,
+  "track_segments": 1105,
+  "links": 129442,
+  "reversible": 128017,
+  "gap_links": 6301,
+  "detections": 176156,
+  "cuts": [],
+  "source": "https://commons.wikimedia.org/wiki/File:Jane_M._Byrne_Interchange_Traffic.webm",
+  "source_sha256": "f9cc9b37426aa60bc4f12f1fcfd64c577d805543cf8be45e3fcd7795f6bce3a1",
+  "detector": "https://huggingface.co/EdgeFirst/visdrone-yolo26-det/resolve/ed4f6e79529666a452b3f89021a403a663e389d1/1280/onnx/visdrone-yolo26s-det-fp32-1280.onnx",
+  "detector_sha256": "5c846463c76216fa2bd3a8e49463ff465750ad72293426cbb943d2d0445752be",
+  "sha256": {
+    "p0.jsonl": "6da2670e90c00a6e11efc6b4c5a699a86f4b60b88069c1929ed2b398c05ffb37",
+    "p0.jsonl.gz": "eda060f63e922b4df8e94b6736aa268fe0d43f5498fbf0663670d51d25e191d4",
+    "p0.csv": "6764de5deb76b77245e62ac965d79ab55b7a46d836c733d06be0fe6708dffb18",
+    "p0.mp4": "2c7e9b1358ad3763110ddb2d2b6e74979a4531380ce3c103998fa508264dc18d"
+  }
+}

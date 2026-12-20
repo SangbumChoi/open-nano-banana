@@ -1,0 +1,4 @@
+-r backend/requirements.txt
+transformers==5.27.1
+scipy>=1.11
+onnxruntime==1.32.0

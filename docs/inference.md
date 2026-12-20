@@ -74,6 +74,14 @@ save_video(scene, "outputs/sdk-pick")
   absent. A target with no tracks raises a runtime error and the CLI exits
   with a nonzero status.
 
+## Process entire recordings
+
+Use the [full-length evaluation CLI](full/README.md#reproduce) to process
+every frame of the three pinned recordings, including full-scene aerial
+traffic. It exports per-frame IDs, counts, bounding boxes and annotated
+video using specialized detectors. The following SDK options apply to
+prompt-based Molmo3 and SAM 3 windows.
+
 ## Count tracked objects
 
 Video mode includes `scene["counts"]["per_frame"]` and
