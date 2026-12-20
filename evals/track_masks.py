@@ -39,7 +39,8 @@ def select_mask(options,scores,xy,previous_area):
 
 def predict(processor,model,image,points):
     import torch
-    prompts = [[pt]+[other for other in points if other!=pt] for pt in points]
+    unique = list(dict.fromkeys(map(tuple,points)))
+    prompts = [[pt]+[list(other) for other in unique if other!=tuple(pt)] for pt in points]
     labels = [[1]+[0]*(len(row)-1) for row in prompts]
     inputs = processor(images=Image.fromarray(image),input_points=[prompts],input_labels=[labels],
                        return_tensors='pt').to(model.device)
@@ -54,6 +55,16 @@ def build(name,processor,model):
     indices,video = frames(raw['source'])
     if indices!=raw['indices'] or set(raw['tracks'])!=set(WINDOWS[name][2]):
         raise ValueError('Incomplete video grounding')
+    result = segment(raw,video,WINDOWS[name][2],processor,model)
+    path = DEST/(name+'.studio.json')
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(result,separators=(',',':')))
+    tmp.replace(path)
+
+
+def segment(raw,video,targets,processor,model):
+    indices = raw['indices']
+    name = raw['source']['id']
     rate = raw['rate']
     h,w = video.shape[1:3]
     groups = [{} for _ in indices]
@@ -87,20 +98,21 @@ def build(name,processor,model):
         output.append(dict(index=indices[i],time=indices[i]/raw['source']['fps'],
                            image=encode(image[:,:,::-1],'.jpg'),items=items))
         print(name,i,[(r['id'],r.get('box')) for r in items],flush=True)
-    result = dict(source=raw['source'],model=raw['model'],revision=raw['revision'],sam=SAM,
-                  sam_revision=SAM_REV,width=w,height=h,rate=rate,frames=output,targets=WINDOWS[name][2])
-    path = DEST/(name+'.studio.json')
-    tmp = path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(result,separators=(',',':')))
-    tmp.replace(path)
+    return dict(source=raw['source'],model=raw['model'],revision=raw['revision'],sam=SAM,
+                  sam_revision=SAM_REV,width=w,height=h,rate=rate,frames=output,targets=targets)
 
 
-def main():
+def load_sam():
     import torch
     from transformers import Sam3TrackerModel,Sam3TrackerProcessor
     device = 'cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'
     processor = Sam3TrackerProcessor.from_pretrained(SAM,revision=SAM_REV)
     model = Sam3TrackerModel.from_pretrained(SAM,revision=SAM_REV).eval().to(device)
+    return processor,model
+
+
+def main():
+    processor,model = load_sam()
     for name in WINDOWS:
         build(name,processor,model)
 

@@ -79,7 +79,14 @@ function draw(n){
 }
 async function sequence(key){
   const offline=$('samples')
-  if(offline)return JSON.parse(offline.textContent)[key]
+  if(offline){
+    const samples=JSON.parse(offline.textContent)
+    if(samples.local){
+      $('clip').replaceChildren(new Option(samples.local.source.dataset,'local'))
+      return samples.local
+    }
+    return samples[key]
+  }
   const res=await fetch('/studio/tracks/'+key)
   if(!res.ok)throw Error((await res.json()).detail)
   return res.json()
@@ -114,9 +121,10 @@ async function load(){
       $('objects').append(b)
     }
     $('source').textContent=data.source.dataset
-    $('source').href=data.source.url
-    $('camera').textContent=data.source.url.split('/videos/')[1]+' · '+data.source.license
-    $('detail').textContent=data.frames.length+' sampled frames from the start of this file. Select an object to isolate its trail. Select it again to show all.'
+    if(data.source.url)$('source').href=data.source.url
+    else $('source').removeAttribute('href')
+    $('camera').textContent=data.source.id==='local'?'Local video · SHA-256 '+data.source.sha256.slice(0,12):data.source.url.split('/videos/')[1]+' · '+data.source.license
+    $('detail').textContent=data.frames.length+' sampled frames starting at '+data.frames[0].time.toFixed(2)+' s. Select an object to isolate its trail. Select it again to show all.'
     $('seek').max=data.frames.length-1
     $('status').textContent=''
     canvas.hidden=false

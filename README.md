@@ -1,6 +1,20 @@
 # open-nano-banana
 
-An open-source library for composing a small set of local vision models into useful image workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
+An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
+
+## CLI and Python SDK
+
+[Install and run local inference](docs/inference.md) on your own images and videos.
+From the repository root, run these commands after setup.
+
+```sh
+python -m inference image photo.jpg --question 'What objects are visible?'
+python -m inference video clip.mp4 --target 'the robot gripper' --out outputs/my-clip
+```
+
+Open `outputs/my-clip/review.html` offline or read `tracks.json` in your application.
+Video inference defaults to the first four seconds at two samples per second.
+Use `--start`, `--duration` and `--fps` to choose the window.
 
 ## Video tracking in Studio
 
