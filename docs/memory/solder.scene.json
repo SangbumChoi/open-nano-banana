@@ -1,0 +1,27 @@
+{
+  "frames": 809,
+  "anchors": 69,
+  "labels": {
+    "resistor": {
+      "native": 16,
+      "memory": 8,
+      "sam": 169,
+      "flow": 1678,
+      "frames": 805
+    },
+    "finger": {
+      "native": 8,
+      "memory": 5,
+      "sam": 44,
+      "flow": 362,
+      "frames": 402
+    },
+    "wire": {
+      "native": 2,
+      "memory": 1,
+      "sam": 24,
+      "flow": 253,
+      "frames": 277
+    }
+  }
+}

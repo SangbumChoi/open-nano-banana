@@ -2,6 +2,25 @@
 
 An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
+## SAM 3 Video and temporal memory
+
+| [Bottling line · 63.64 s](docs/memory/factory.mp4) | [Fingers, wire and resistors · 26.97 s](docs/memory/solder.mp4) |
+|---|---|
+| [![Geometry baseline, memory and scene masks](docs/memory/factory.jpg)](docs/memory/factory.mp4) | [![Soldering session IDs and temporal IDs](docs/memory/solder.jpg)](docs/memory/solder.mp4) |
+
+In the English factory comparison, watch **44.89 s** for bottle 48.
+Memory adds **65 estimates** to the geometry baseline, leaving **417**
+positions unresolved. Only direct observations count. On 419 simulated
+long absences, correct links rose from 20 to **54** and wrong links from
+one to two. The shifted test produced eight wrong links. Physical totals
+remain unverified.
+
+Both exports cover every frame. SAM 3 runs every 12 frames and at the
+end. Bidirectional flow fills supported intervals. Run
+`python -m evals.geometry_pipeline --all-ci --memory` after
+[setup](docs/memory/README.md#reproduce).
+[Results, limitations and media credits](docs/memory/README.md)
+
 ## Geometry-aware tracking in Studio
 
 [![English comparison of appearance tracking, geometry-aware tracking, DA3 Large depth and RGB surface normals](docs/geometry/preview.jpg)](docs/geometry/geometry.mp4)
@@ -11,7 +30,7 @@ An open-source library for composing a small set of local vision models into ima
 Watch **32.34 s** for the additional estimate of bottle 35. Across 1,310
 frames, DA3 Large 1.1 and an independent DINOv2 normal estimator recovered
 234 of 716 missing positions, up from 227 with appearance and motion.
-The remaining 482 positions are blank. Only green observations count.
+This baseline leaves 482 positions blank. Only green observations count.
 The simulated 20–50 frame outages produced 20 correct links and one wrong
 link across 419 opportunities. Most long outages still break identity.
 
