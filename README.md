@@ -2,7 +2,25 @@
 
 An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
-## Bottling line · motion and appearance Re-ID
+## Geometry-aware tracking in Studio
+
+[![English comparison of appearance tracking, geometry-aware tracking, DA3 Large depth and RGB surface normals](docs/geometry/preview.jpg)](docs/geometry/geometry.mp4)
+
+[Full English comparison](docs/geometry/geometry.mp4) · [Studio player](http://127.0.0.1:8000/geometry.html) · [CI results and model sources](docs/geometry/README.md)
+
+Watch **32.34 s** for the additional estimate of bottle 35. Across 1,310
+frames, DA3 Large 1.1 and an independent DINOv2 normal estimator recovered
+234 of 716 missing positions, up from 227 with appearance and motion.
+The remaining 482 positions are blank. Only green observations count.
+The simulated 20–50 frame outages produced 20 correct links and one wrong
+link across 419 opportunities. Most long outages still break identity.
+
+Open **Video tracking → Geometry** on the local server to scrub the recording,
+blend depth or normals with RGB, inspect IDs, or compare the two depth
+models in **CI gallery**. Run `python -m evals.geometry_pipeline --all-ci`
+for fresh local evaluation after [setup](docs/geometry/README.md#reproduce).
+
+## Previous bottling comparison · motion and appearance Re-ID
 
 [![English comparison of short-window tracking and recovered bottle positions](docs/verified/preview.jpg)](docs/verified/verified.mp4)
 

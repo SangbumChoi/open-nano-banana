@@ -11,6 +11,7 @@ from evals.bottle_masks import SIZE
 from evals.bottle_replay import SCALE, conflicts, iou, match
 from evals.full_video import OUT
 from evals.check_full_exports import overlaps
+from evals.geometry_reid import mismatch, distance
 
 
 def similarity(box, vector, anchors, vectors):
@@ -34,7 +35,11 @@ def retrieve(item, pairs, vectors):
             expected = a + (b - a) * ((item["frame"] - start) / (stop - start))
             overlap = max(overlap, iou(item["box"], expected))
         if overlap >= 0.2 and cosine >= 0.78:
-            scores.append((cosine + 0.25 * overlap, key, cosine))
+            error = mismatch(item, anchors)
+            # Depth scale changes and specular reflections make high errors
+            # unreliable. Reward agreement without vetoing a strong local match.
+            bonus = 0 if error is None else 0.08 * max(0.0, 1 - error / 0.5)
+            scores.append((cosine + 0.25 * overlap + bonus, key, cosine))
     scores.sort(reverse=True)
     if not scores or (len(scores) > 1 and scores[0][0] - scores[1][0] < 0.035):
         return None, 0
@@ -87,7 +92,21 @@ def associate(tracks, vectors, limit=60, patterns=None):
                 continue
             a, b = left[end], right[start]
             overlap = iou(a["box"], b["box"])
-            if overlap < 0.4:
+            error = distance(a.get("geometry"), b.get("geometry"))
+            if error is not None and error > 0.65:
+                continue
+            # The normal head sees 16 x 16 native patches, even though
+            # we display a larger map. Do not bridge long occlusions when a
+            # footprint covers less than a 3 x 3 patch area.
+            if long and "geometry" in a:
+                minimum = 9 * SIZE[0] * SIZE[1] / (16 * 16)
+                if (
+                    error is None
+                    or min(o["box"][2] * o["box"][3] for o in (a, b)) < minimum
+                ):
+                    continue
+            consistent = error is not None and error < 0.25
+            if overlap < (0.34 if consistent else 0.4):
                 continue
             va = np.mean(
                 [vectors[left[k]["feature"]] for k in sorted(left)[-3:]], axis=0
@@ -110,14 +129,13 @@ def associate(tracks, vectors, limit=60, patterns=None):
                     # silhouettes. Require consensus across endpoint frames.
                     if np.median(before @ after.T) < 0.40:
                         continue
-                if (
-                    np.quantile(gallery @ query.T, 0.25) < 0.93
-                    or float(gallery[-1] @ query[0]) < 0.95
-                ):
+                if np.quantile(gallery @ query.T, 0.25) < (
+                    0.91 if consistent else 0.93
+                ) or float(gallery[-1] @ query[0]) < (0.925 if consistent else 0.95):
                     continue
             if cos < 0.9:
                 continue
-            score = cos + 0.25 * overlap - 0.005 * (start - end)
+            score = cos + 0.25 * overlap - 0.005 * (start - end) - 0.16 * (error or 0)
             forward[i].append((score, j))
             backward[j].append((score, i))
 
@@ -266,12 +284,22 @@ def verify(candidates, vectors, masks, *, baseline=False, patterns=None):
             if found != i or x["semantic"] <= 0:
                 continue
             corr = x.get("correlation", -1)
-            if x["kind"] == "path" and (cos < 0.85 or corr < 0.38):
+            error = mismatch(x, pending[n][i])
+            supported = (
+                error is not None and error < 0.25 and cos >= 0.87 and corr >= 0.3
+            )
+            if x["kind"] == "path" and not supported and (cos < 0.85 or corr < 0.38):
                 continue
-            if x.get("anchor_iou", 1) < 0.2 and (cos < 0.87 or corr < 0.50):
+            if (
+                x.get("anchor_iou", 1) < 0.2
+                and not supported
+                and (cos < 0.87 or corr < 0.50)
+            ):
                 continue
-            if x["kind"] == "search" and cos < 0.9:
+            if x["kind"] == "search" and cos < 0.9 and not supported:
                 continue
+            if error is not None:
+                x = dict(x, geometry_error=round(error, 5))
             ranked.append((cos, x))
         assigned = match(occupied, proposals)
         for cos, x in sorted(ranked, key=lambda p: -p[0]):
@@ -285,7 +313,11 @@ def verify(candidates, vectors, masks, *, baseline=False, patterns=None):
             elif (
                 x["kind"] == "search"
                 and cos < 0.95
-                and (baseline or x.get("correlation", -1) < 0.55)
+                and (
+                    baseline
+                    or x.get("correlation", -1)
+                    < (0.35 if x.get("geometry_error", 1) < 0.25 else 0.55)
+                )
             ):
                 continue
             occupied[i] = x["box"]

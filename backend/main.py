@@ -144,5 +144,19 @@ def track_scene(name: str):
     return FileResponse(file,media_type="application/json",headers={"Cache-Control":"no-store"})
 
 
+@app.get("/studio/geometry/{asset}")
+def geometry_asset(asset: str):
+    """Serve only the published, frame-aligned comparison and timeline."""
+    from fastapi.responses import FileResponse
+    if asset not in {"geometry.mp4", "timeline.json", "gallery.json"} and not (
+        asset.endswith(".webp") and asset[:-5].replace("-", "").isalnum()
+    ):
+        raise HTTPException(404, "Unknown geometry asset")
+    path = EVAL.parent / "docs" / "geometry" / asset
+    if not path.is_file():
+        raise HTTPException(404, "Geometry comparison unavailable")
+    return FileResponse(path)
+
+
 app.mount("/photos", StaticFiles(directory=EVAL / "domain_images"), name="photos")
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "frontend", html=True), name="frontend")

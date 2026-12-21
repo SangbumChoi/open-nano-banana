@@ -16,7 +16,7 @@ def player(data):
     html = html.replace('<a href="/" aria-label="Return to Studio">‹ Studio</a>','<b>Open Nano Banana</b>')
     html = html.replace('<script type="module" src="/studio/tracking.js"></script>',
         '<script id="samples" type="application/json">'+payload+'</script><script type="module">'+js+'</script>')
-    return html
+    return html.replace('<a href="/geometry.html" id="geometry-link">Geometry</a>', '')
 
 
 def main():

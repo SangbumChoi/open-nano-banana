@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geometry · Open Nano Banana Studio</title>
+<link rel="stylesheet" href="/studio/tracking.css">
+<link rel="stylesheet" href="/studio/geometry.css">
+</head>
+<body>
+<header><a href="/tracking.html">‹ Video tracking</a><span>Geometry</span><button id="gallery">CI gallery</button><small>Studio / Bottling line</small></header>
+<main>
+<section aria-label="Geometry player">
+<div class="toolbar">
+<select id="view" aria-label="Display layer">
+<option value="all">Compare all layers</option>
+<option value="0">Appearance + motion</option>
+<option value="1">Geometry-aware Re-ID</option>
+<option value="2">Relative depth</option>
+<option value="3">Surface normals</option>
+</select>
+<output id="sample"></output>
+</div>
+<div class="stage">
+<video muted playsinline preload="auto" hidden id="video"></video>
+<canvas id="frame" aria-label="Manufacturing line comparison" hidden></canvas>
+<p id="status" role="status">Loading geometry…</p>
+</div>
+<div class="transport">
+<button id="play" disabled>Play</button>
+<button id="prev" aria-label="Previous frame" disabled>‹</button>
+<input id="seek" aria-label="Frame" type="range" min="0" value="0" disabled>
+<button id="next" aria-label="Next frame" disabled>›</button>
+<output id="clock"></output>
+</div>
+</section>
+<aside>
+<h2>Observed bottles</h2>
+<output id="counts"></output>
+<p id="summary"></p>
+<div id="objects"></div>
+<p id="details">Select an ID to inspect its depth and direction.</p>
+<h2>Geometry layers</h2>
+<label for="blend">Map opacity <output id="percent">100%</output></label>
+<input type="range" id="blend" min="0" max="100" value="100" disabled>
+<p id="help">Choose depth or normals to blend the map with the tracked image.</p>
+<div class="scale"></div><div class="toolbar"><small>Near</small><small>Far</small></div>
+<p>Depth is relative to this frame. Normal colors encode X, Y and Z from a separate RGB model.</p>
+<h2>Source</h2>
+<a href="https://commons.wikimedia.org/wiki/File:Cha%C3%AEne_embouteillage_effervescent.ogv">Olivier Lemoine · CC BY-SA 4.0</a>
+</aside>
+</main>
+<dialog aria-labelledby="galleryTitle">
+<div class="toolbar"><h2 id="galleryTitle">CI gallery</h2><button id="close">Close</button></div>
+<select id="example" aria-label="CI example"></select>
+<div id="layers"></div>
+<p id="message" role="status"></p>
+<a id="credit" target="_blank" rel="noopener"></a>
+</dialog>
+<script type="module" src="/studio/geometry.js"></script>
+</body></html>

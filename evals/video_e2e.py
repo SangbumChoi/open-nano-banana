@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def browser_check():
+def browser_check(script='tracking'):
     import uvicorn
     from backend.main import app
     with socket.socket() as sock:
@@ -25,7 +25,7 @@ def browser_check():
                 time.sleep(.05)
             if not server.started:
                 raise RuntimeError('Studio did not start')
-            subprocess.run(['node','evals/dci/tracking.cjs',url],cwd=ROOT,check=True,timeout=180)
+            subprocess.run(['node',f'evals/dci/{script}.cjs',url],cwd=ROOT,check=True,timeout=180)
         finally:
             server.should_exit=True
             thread.join(timeout=10)
@@ -36,6 +36,7 @@ def main():
         print('Running',stage,flush=True)
         subprocess.run([sys.executable,'-u','-m',*('evals.'+stage).split()],cwd=ROOT,check=True)
     browser_check()
+    browser_check("geometry")
 
 
 if __name__=='__main__':

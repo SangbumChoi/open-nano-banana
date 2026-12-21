@@ -1,0 +1,104 @@
+[
+  {
+    "key": "m1",
+    "credit": "Olivier Lemoine · CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cha%C3%AEne_embouteillage_effervescent.ogv",
+    "frame": 510
+  },
+  {
+    "key": "p0",
+    "credit": "Sea Cow · CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Jane_M._Byrne_Interchange_Traffic.webm",
+    "frame": 320
+  },
+  {
+    "key": "d0",
+    "credit": "Marco Tempest · CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:MagicLab_-_24_Drone_Flight.webm",
+    "frame": 5000
+  },
+  {
+    "key": "pick",
+    "credit": "lerobot/ucsd_pick_and_place_dataset · mit",
+    "source": "https://huggingface.co/datasets/lerobot/ucsd_pick_and_place_dataset/resolve/main/videos/observation.images.image/chunk-000/file-000.mp4",
+    "frame": 15
+  },
+  {
+    "key": "matcha",
+    "credit": "SIGRoboticsUIUC/matcha-making-final-dataset · apache-2.0",
+    "source": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset",
+    "frame": 60
+  },
+  {
+    "key": "top",
+    "credit": "SIGRoboticsUIUC/matcha-making-final-dataset · apache-2.0",
+    "source": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset",
+    "frame": 240
+  },
+  {
+    "key": "food-ingredients",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_3460.jpeg",
+    "frame": null
+  },
+  {
+    "key": "subway-cable-lines",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_3136.jpeg",
+    "frame": null
+  },
+  {
+    "key": "jewelry-display",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_3090.webp",
+    "frame": null
+  },
+  {
+    "key": "yeonhui-storefront",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_3083.webp",
+    "frame": null
+  },
+  {
+    "key": "korean-street-food",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_2942.webp",
+    "frame": null
+  },
+  {
+    "key": "car-scratch",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_2815.jpeg",
+    "frame": null
+  },
+  {
+    "key": "traditional-garment",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_2772.jpeg",
+    "frame": null
+  },
+  {
+    "key": "high-contrast-concept-car",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_2757.jpeg",
+    "frame": null
+  },
+  {
+    "key": "grayscale-city",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_2751.jpeg",
+    "frame": null
+  },
+  {
+    "key": "soccer-training",
+    "credit": "Uploaded CI image",
+    "source": "/photos/IMG_2744.webp",
+    "frame": null
+  },
+  {
+    "key": "manufacturing-line",
+    "credit": "Uploaded CI image",
+    "source": "/photos/Manufacturing_Line.jpg",
+    "frame": null
+  }
+]
