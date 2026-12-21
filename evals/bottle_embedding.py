@@ -10,7 +10,7 @@ import numpy as np
 
 from evals.full_video import OUT, ROOT, digest
 from evals.bottle_masks import SIZE
-from evals.bottle_replay import SCALE, bridge, template_bridge, iou
+from evals.bottle_replay import SCALE, bridge, template_bridge, iou, patch, project
 
 MODEL = "google/siglip2-base-patch16-224"
 REV = "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
@@ -80,6 +80,37 @@ class Encoder:
         return vectors, margins
 
 
+def propagate(gray, start, end, anchor):
+    """Accumulate short optical-flow steps instead of matching distant frames."""
+    path = {}
+    step = 1 if start < end else -1
+    box = anchor
+    for k in range(start + step, end, step):
+        box = project(gray[k - step], gray[k], box)
+        if box is None:
+            break
+        x, y, w, h = box
+        if x < 0 or y < 0 or x + w > SIZE[0] or y + h > SIZE[1]:
+            break
+        path[k] = box
+    return path
+
+
+def agreement(gray, n, box, anchors):
+    current = patch(gray[n], box)
+    if current is None or current.std() < 8:
+        return -1.0
+    scores = []
+    for index, anchor in anchors:
+        ref = patch(gray[index], anchor)
+        if ref is None or ref.std() < 8:
+            return -1.0
+        scores.append(
+            float(cv2.matchTemplate(current, ref, cv2.TM_CCOEFF_NORMED)[0, 0])
+        )
+    return round(min(scores), 4)
+
+
 def propose(rows, gray):
     """Use motion or local templates before the more expensive appearance check."""
     tracks = defaultdict(list)
@@ -98,23 +129,54 @@ def propose(rows, gray):
             )
     for i, seq in tracks.items():
         for (a, left), (b, right) in zip(seq, seq[1:]):
-            if b - a > 14 or iou(left, right) < 0.2:
+            if not 1 < b - a <= 14:
                 continue
+            forward = propagate(gray, a, b, left)
+            backward = propagate(gray, b, a, right)
             for n in range(a + 1, b):
+                ratio = (n - a) / (b - a)
+                overlap = iou(left, right)
                 box = bridge(gray, a, b, n, left, right)
                 kind = "flow"
                 if box is None:
                     box = template_bridge(gray, a, b, n, left, right)
                     kind = "template"
+                support = 0.0
+                if n in forward and n in backward:
+                    support = iou(forward[n], backward[n])
                 if box is None:
-                    # This is only a crop proposal. Both appearance and image
-                    # evidence are required before it can become an estimate.
-                    box = np.rint(left + (right - left) * ((n - a) / (b - a))).astype(
-                        int
-                    )
+                    box = left + (right - left) * ratio
                     kind = "search"
+                    if support >= 0.45:
+                        # Keep the linear proposal for the fresh short-window
+                        # comparison and as a competitor to accumulated flow.
+                        linear = np.rint(box).astype(int)
+                        by_frame[n].append(
+                            dict(
+                                id=i,
+                                box=linear.tolist(),
+                                kind="search",
+                                anchors=[a, b],
+                                correlation=agreement(
+                                    gray, n, linear, [(a, left), (b, right)]
+                                ),
+                                anchor_iou=float(overlap),
+                            )
+                        )
+                        box = forward[n] * (1 - ratio) + backward[n] * ratio
+                        kind = "path"
+                box = np.rint(box).astype(int)
+                corr = agreement(gray, n, box, [(a, left), (b, right)])
                 by_frame[n].append(
-                    dict(id=i, box=box.tolist(), kind=kind, anchors=[a, b])
+                    dict(
+                        id=i,
+                        box=box.tolist(),
+                        kind=kind,
+                        anchors=[a, b],
+                        correlation=corr,
+                        path_iou=round(float(support), 4),
+                        anchor_iou=float(overlap),
+                    )
                 )
     return by_frame
 
@@ -166,6 +228,7 @@ def run():
     encoder = Encoder()
     samples = []
     vectors = []
+    patterns = []
     records = []
 
     def flush():
@@ -187,13 +250,25 @@ def run():
         for item in by_frame[n] + [x for x in hidden[n] if x["kind"] != "observed"]:
             item["feature"] = len(vectors) + len(samples)
             records.append(item)
-            samples.append(crop(image, item["box"]))
+            tile = crop(image, item["box"])
+            samples.append(tile)
+            # Retain local brightness structure to distinguish near-identical
+            # semantic vectors. This descriptor never enters the class score.
+            small = cv2.resize(
+                cv2.cvtColor(tile, cv2.COLOR_RGB2GRAY),
+                (8, 16),
+                interpolation=cv2.INTER_AREA,
+            )
+            pattern = small.astype(np.float32).ravel()
+            pattern -= pattern.mean()
+            patterns.append(pattern / max(1.0, np.linalg.norm(pattern)))
             if len(samples) == 24:
                 flush()
         if n % 100 == 0:
             print(n, len(vectors), flush=True)
     flush()
     (OUT / "bottle-dropout.json").write_text(json.dumps(hidden))
+    np.save(OUT / "bottle-patterns.npy", np.array(patterns))
     np.save(OUT / "bottle-vectors.npy", np.array(vectors))
     (OUT / "bottle-candidates.json").write_text(json.dumps(by_frame))
     print("Embedded", len(vectors), MODEL, REV, flush=True)

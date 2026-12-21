@@ -60,3 +60,30 @@ class VerificationTests(unittest.TestCase):
             self.assertEqual(associate({**first, 2: {n: record}}, self.vectors)[2], 2)
         ambiguous = {**first, 2: {4: item(2)}, 3: {4: item(3)}}
         self.assertEqual(associate(ambiguous, self.vectors), {1: 1, 2: 2, 3: 3})
+
+    def test_long_reid_requires_gallery_and_motion(self):
+        left = {n: item() for n in range(6)}
+        right = {n: item(2) for n in range(56, 62)}
+        self.assertEqual(associate({1: left, 2: right}, self.vectors)[2], 1)
+        self.assertEqual(associate({1: left, 2: right}, self.vectors, 14)[2], 2)
+        for n in range(56, 61):
+            right[n]["feature"] = 1
+        self.assertEqual(associate({1: left, 2: right}, self.vectors)[2], 2)
+        edge = {n: item(2, x=0) for n in right}
+        self.assertEqual(associate({1: left, 2: edge}, self.vectors)[2], 2)
+
+    def test_fast_displacement_with_path_support(self):
+        proposal = dict(
+            item(x=40, kind="path"), anchors=[0, 2], correlation=0.78, anchor_iou=0
+        )
+        frames = [[item(x=10)], [proposal], [item(x=70)]]
+        self.assertEqual(verify(frames, self.vectors, [[]] * 3)[1]["estimated"], 1)
+        proposal["correlation"] = 0
+        self.assertEqual(verify(frames, self.vectors, [[]] * 3)[1]["estimated"], 0)
+
+    def test_count_rejects_overlapping_footprints(self):
+        from evals.bottle_verify import check_counts
+
+        items = [dict(item(i), mask=None) for i in (1, 2)]
+        with self.assertRaises(ValueError):
+            check_counts([dict(frame=0, objects=items)])

@@ -1,0 +1,238 @@
+{
+  "images": {
+    "food-ingredients": {
+      "spots": {
+        "dark topping": true
+      },
+      "review": [
+        "low confidence bacon",
+        "low confidence cheese",
+        "low confidence mushrooms",
+        "no mask for gravy"
+      ],
+      "errors": []
+    },
+    "subway-cable-lines": {
+      "spots": {
+        "overhead bundle": true,
+        "OCR SOS": true
+      },
+      "review": [
+        "low confidence pipeline",
+        "low confidence signage",
+        "Repetitive OCR suffix omitted. Verify signage."
+      ],
+      "errors": []
+    },
+    "jewelry-display": {
+      "spots": {
+        "ring": true,
+        "pendant": true,
+        "earring": true,
+        "OCR acredo": true
+      },
+      "review": [
+        "low confidence ring",
+        "check answer ending"
+      ],
+      "errors": []
+    },
+    "yeonhui-storefront": {
+      "spots": {
+        "cafe sign": true,
+        "OCR KAVÁRNA PRAHA": true
+      },
+      "review": [
+        "low confidence storefront sign"
+      ],
+      "errors": []
+    },
+    "korean-street-food": {
+      "spots": {
+        "red rice cakes": false,
+        "dark slices": false,
+        "fried food": true
+      },
+      "review": [
+        "low confidence rice cakes",
+        "low confidence fried food",
+        "no mask for blood sausage",
+        "missed red rice cakes",
+        "missed dark slices"
+      ],
+      "errors": []
+    },
+    "car-scratch": {
+      "spots": {
+        "bumper scuff": false,
+        "wheel arch scuff": true
+      },
+      "review": [
+        "low confidence scratches",
+        "low confidence scuffs",
+        "missed bumper scuff"
+      ],
+      "errors": []
+    },
+    "traditional-garment": {
+      "spots": {
+        "garment": true,
+        "sleeve": true
+      },
+      "review": [
+        "low confidence traditional garment",
+        "low confidence fringe",
+        "low confidence embroidery",
+        "low confidence buttons"
+      ],
+      "errors": []
+    },
+    "high-contrast-concept-car": {
+      "spots": {
+        "hood": true,
+        "grille": true
+      },
+      "review": [
+        "no mask for body",
+        "no mask for wheels"
+      ],
+      "errors": []
+    },
+    "grayscale-city": {
+      "spots": {
+        "column": true,
+        "buildings": true
+      },
+      "review": [
+        "low confidence column",
+        "low confidence statue",
+        "low confidence buildings",
+        "low confidence people",
+        "low confidence fountain",
+        "low confidence pavement"
+      ],
+      "errors": []
+    },
+    "soccer-training": {
+      "spots": {
+        "player": true,
+        "ball in play": true
+      },
+      "review": [
+        "low confidence player_dribbling",
+        "low confidence player_defending",
+        "low confidence player_running",
+        "low confidence player_standing",
+        "low confidence player_crouching"
+      ],
+      "errors": []
+    },
+    "manufacturing-line": {
+      "spots": {
+        "near cap": true,
+        "crowded cap": true,
+        "right cap": true
+      },
+      "review": [
+        "low confidence green dropper caps"
+      ],
+      "errors": []
+    }
+  },
+  "caps": {
+    "raw_proposals": 122,
+    "whole": {
+      "count": 99,
+      "row_ids": [
+        null,
+        85,
+        38,
+        11,
+        16,
+        null
+      ]
+    },
+    "combined": {
+      "count": 155,
+      "row_ids": [
+        19,
+        37,
+        6,
+        7,
+        11,
+        9
+      ]
+    },
+    "selected": 7,
+    "checks": {
+      "original": true,
+      "reset": true,
+      "distinct_row_caps": true,
+      "tint": true,
+      "hide": true,
+      "blur": true,
+      "left": true,
+      "right": true,
+      "down": true
+    }
+  },
+  "videos": {
+    "pick": {
+      "source": "https://huggingface.co/datasets/lerobot/ucsd_pick_and_place_dataset/resolve/main/videos/observation.images.image/chunk-000/file-000.mp4",
+      "tracks": {
+        "pot": {
+          "masks": 13,
+          "delta_px": [
+            106,
+            27
+          ]
+        },
+        "gripper": {
+          "masks": 13,
+          "delta_px": [
+            123,
+            31
+          ]
+        }
+      }
+    },
+    "top": {
+      "source": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset",
+      "tracks": {
+        "right": {
+          "masks": 17,
+          "delta_px": [
+            -101,
+            -115
+          ]
+        },
+        "bowl": {
+          "masks": 17,
+          "delta_px": [
+            0,
+            -4
+          ]
+        }
+      }
+    },
+    "matcha": {
+      "source": "https://huggingface.co/datasets/SIGRoboticsUIUC/matcha-making-final-dataset",
+      "tracks": {
+        "left": {
+          "masks": 9,
+          "delta_px": [
+            0,
+            0
+          ]
+        },
+        "right": {
+          "masks": 9,
+          "delta_px": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

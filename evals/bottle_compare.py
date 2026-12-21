@@ -35,12 +35,15 @@ def render(verified=False):
             ("excluded", "Filtered out", (96, 103, 255)),
             ("estimate", "Re-ID estimates", BLUE),
         ]
+        metrics = json.loads((OUT / "metrics.json").read_text())
+        prior = metrics["short_window"]["estimated"]
+        trials = metrics["occlusion"]["40"]
         notes = [
-            "Only observed bottles",
-            "enter the count.",
+            "GAPS  /  FULL VIDEO",
+            f"Before      {prior} estimates",
+            f"After         {metrics['estimated']} estimates",
             "",
-            "Colored fills show",
-            "matched FastSAM masks.",
+            "Only green IDs count.",
         ]
     else:
         baseline, masks = load()
@@ -102,6 +105,7 @@ def render(verified=False):
                 "observed_ids" if verified else "detector_ids",
                 "excluded_ids" if verified else "mask_supported_recovery_ids",
                 "estimated_ids" if verified else "motion_only_ids",
+                *(["observed_count"] if verified else []),
             ]
         )
         screen = np.empty((960, 1280, 3), np.uint8)
@@ -112,6 +116,19 @@ def render(verified=False):
             image = cv2.resize(im, SIZE, interpolation=cv2.INTER_AREA)
             left = image.copy()
             right = image.copy()
+            if verified:
+                for prev in row["short_window"]:
+                    x, y, w, h = prev["box"]
+                    cv2.rectangle(left, (x, y), (x + w - 1, y + h - 1), BLUE, 2)
+                    text(
+                        left,
+                        f"#{prev['id']}",
+                        min(x, SIZE[0] - 42),
+                        max(y - 4, 17),
+                        0.46,
+                        BLUE,
+                        2,
+                    )
             ids = {k: [] for k, _, _ in groups}
             colors = {k: tone for k, _, tone in groups}
             for item in row["objects"]:
@@ -156,10 +173,20 @@ def render(verified=False):
             screen[:] = (18, 21, 19)
             screen[80:880, 24:472] = left
             screen[80:880, 488:936] = right
-            text(screen, "01   Original tracks", 24, 49, 0.8, WHITE, 2)
             text(
                 screen,
-                "02   SigLIP 2 + Re-ID" if verified else "02   Mask and motion review",
+                "01   Short-window Re-ID" if verified else "01   Original tracks",
+                24,
+                49,
+                0.8,
+                WHITE,
+                2,
+            )
+            text(
+                screen,
+                "02   Motion + longer Re-ID"
+                if verified
+                else "02   Mask and motion review",
                 488,
                 49,
                 0.8,
@@ -185,7 +212,25 @@ def render(verified=False):
                 text(
                     screen, "  ".join(f"#{i}" for i in ids[kind][5:]), 971, y + 61, 0.54
                 )
-            for j, line in enumerate(notes):
+            detail = notes
+            if verified:
+                # This sidebar describes a separate ablation. The two camera
+                # panels always retain every real observation.
+                for start, stop, old, new in trials["links"]:
+                    if start - 12 <= n < stop + 32:
+                        detail = [
+                            "40-FRAME TEST",
+                            f"Hide frames {start + 2}-{stop}",
+                            f"Before gap     #{old}",
+                            f"After gap        #{new}"
+                            if n >= stop
+                            else "After gap        ...",
+                            ("ID matched" if old == new else "Wrong link")
+                            if n >= stop
+                            else "Simulated dropout",
+                        ]
+                        break
+            for j, line in enumerate(detail):
                 text(screen, line, 971, 710 + j * 30, 0.57, DIM)
             text(
                 screen,
@@ -200,7 +245,12 @@ def render(verified=False):
             screen[-5:, : round(1280 * (n + 1) / len(frames))] = ACCENT
             enc.stdin.write(screen.tobytes())
             writer.writerow(
-                [n, row["time"], *[" ".join(map(str, v)) for v in ids.values()]]
+                [
+                    n,
+                    row["time"],
+                    *[" ".join(map(str, v)) for v in ids.values()],
+                    *([len(ids["observed"])] if verified else []),
+                ]
             )
         enc.stdin.close()
         if enc.wait() or cap.read()[0]:

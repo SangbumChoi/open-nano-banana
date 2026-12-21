@@ -2,19 +2,20 @@
 
 An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
-## Bottling line · semantic verification and Re-ID
+## Bottling line · motion and appearance Re-ID
 
-[![English before-and-after comparison showing two filtered machine parts and one estimated bottle position](docs/verified/preview.jpg)](docs/verified/verified.mp4)
+[![English comparison of short-window tracking and recovered bottle positions](docs/verified/preview.jpg)](docs/verified/verified.mp4)
 
-[Watch the full English comparison](docs/verified/verified.mp4) · [Method, sources and results](docs/verified/README.md) · [Per-frame IDs](docs/verified/verified.csv)
+[Full English demo](docs/verified/verified.mp4) · [Method and CI results](docs/verified/README.md) · [Per-frame counts](docs/verified/verified.csv)
 
-At **32.82 s**, the filter removes two machine detections. Blue estimates
-stay out of the observed count. Across all 1,310 frames, the pipeline
-estimated 172 of 716 missing positions on retained tracks. On 59 selected
-review points, it rejected all nine machine parts and kept 49 of 50 bottles.
-In a separate dropout test, 406 of 480 withheld boxes met the IoU threshold of
-0.5, up from 378 with motion alone. These checks use detector boxes as a
-proxy for localization. Long occlusions still break identity continuity.
+At **32.68 s**, compare bottles 33 and 34. Across 1,310 frames the updated
+tracker recovered 55 more positions, leaving **489 of 716** unresolved.
+It matched 432 of 480 withheld boxes at IoU ≥ 0.5. Blue estimates never
+enter the count. All frames passed ID, mask and overlapping-box checks.
+
+The sidebar shows simulated 40-frame outages, including a wrong link at
+46 s. Most long gaps remain unlinked. Counts describe visible observations
+per frame, not unique physical bottles across the recording.
 
 Run `python -m evals.bottle_pipeline` to repeat inference from the source video.
 
