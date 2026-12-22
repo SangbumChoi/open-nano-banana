@@ -1,0 +1,73 @@
+{
+  "food-ingredients": {
+    "bacon": 32,
+    "cheese": 1,
+    "mushroom": 0
+  },
+  "subway-cable-lines": {
+    "cable": 3,
+    "connector": 0,
+    "pipe": 0
+  },
+  "jewelry-display": {
+    "necklace": 2,
+    "ring": 8,
+    "earring": 3
+  },
+  "yeonhui-storefront": {
+    "sign": 7,
+    "door": 0,
+    "window": 3
+  },
+  "korean-street-food": {
+    "rice cake": 0,
+    "sausage slice": 0,
+    "fish cake": 5
+  },
+  "car-scratch": {
+    "car": 2,
+    "scratch": 0,
+    "wheel": 1
+  },
+  "traditional-garment": {
+    "person": 0,
+    "hand": 0,
+    "clothing": 2
+  },
+  "high-contrast-concept-car": {
+    "car": 1,
+    "wheel": 0,
+    "headlight": 2
+  },
+  "grayscale-city": {
+    "building": 12,
+    "car": 4,
+    "person": 55
+  },
+  "soccer-training": {
+    "person": 29,
+    "soccer ball": 5,
+    "cone": 0
+  },
+  "manufacturing-line": {
+    "green cap": 110,
+    "bottle": 74,
+    "metal pipe": 18,
+    "wire": 3
+  },
+  "pick": {
+    "robot gripper": 0,
+    "blue pot": 13,
+    "cable": 0
+  },
+  "matcha": {
+    "gripper finger": 0,
+    "cable": 0,
+    "bowl": 0
+  },
+  "top": {
+    "robot gripper": 0,
+    "bowl": 17,
+    "cable": 113
+  }
+}

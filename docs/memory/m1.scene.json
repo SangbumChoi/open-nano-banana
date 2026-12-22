@@ -1,0 +1,34 @@
+{
+  "frames": 1310,
+  "anchors": 111,
+  "labels": {
+    "human hand": {
+      "native": 4,
+      "memory": 4,
+      "sam": 13,
+      "flow": 58,
+      "frames": 62
+    },
+    "metal pipe": {
+      "native": 86,
+      "memory": 79,
+      "sam": 287,
+      "flow": 1496,
+      "frames": 693
+    },
+    "electrical cable": {
+      "native": 50,
+      "memory": 44,
+      "sam": 203,
+      "flow": 1408,
+      "frames": 592
+    },
+    "glass bottle": {
+      "native": 44,
+      "memory": 32,
+      "sam": 200,
+      "flow": 1131,
+      "frames": 424
+    }
+  }
+}
