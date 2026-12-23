@@ -2,6 +2,33 @@
 
 An open-source library for composing a small set of local vision models into image and video workflows. A query selects only the required tasks; each task returns structured results that downstream tasks can reuse. The model set is selected for strong performance under an 8B-parameter ceiling, then will be compared on use cases contributed to the evaluation suite.
 
+## Execution graph
+
+[![Studio, task API, local inference and offline evaluation paths](docs/architecture.svg)](docs/architecture.md)
+
+Orange arrows show quality checks, bounded retries and repeated processing.
+
+[Architecture guide](docs/architecture.md) · [Full-size PNG](docs/architecture.png) · [SDK and CLI](docs/inference.md)
+
+## Automatic quality feedback
+
+| [Factory](docs/feedback/m1.mp4) | [Soldering](docs/feedback/solder.mp4) | [Robotics](docs/feedback/robotics.mp4) |
+|---|---|---|
+| [![Factory retry](docs/feedback/m1.jpg)](docs/feedback/m1.mp4) | [![Wire retry](docs/feedback/solder.jpg)](docs/feedback/solder.mp4) | [![Gripper retry](docs/feedback/robotics.jpg)](docs/feedback/robotics.mp4) |
+
+**Watch 2.33 s in Factory or 14.00 s in Soldering.** Gold marks accepted retries.
+The scene controller checks missing or unstable masks, changes prompts or
+preprocessing, and makes at most one extra SAM call per input. It accepted
+changes on 61 of 228 retried inputs. Wire coverage rose from 277 to 326
+frames including optical flow. Factory gaps fell by one and long-absence
+identity scores were unchanged.
+
+```sh
+python -m inference scene clip.mp4 --target finger --target wire --out outputs/review
+```
+
+[SDK and CLI](docs/inference.md#automatic-scene-feedback) · [Feedback decisions, CI and media credits](docs/feedback/README.md)
+
 ## SAM 3 Video and temporal memory
 
 | [Bottling line · 63.64 s](docs/memory/factory.mp4) | [Fingers, wire and resistors · 26.97 s](docs/memory/solder.mp4) |

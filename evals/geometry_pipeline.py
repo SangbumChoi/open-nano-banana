@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 
-def stages(all_ci, memory=False):
+def stages(all_ci, memory=False, feedback=False):
     yield from (
         "full_video m1",
         "full_bottles",
@@ -34,13 +34,20 @@ def stages(all_ci, memory=False):
     if all_ci:
         yield "geometry_audit"
         yield "geometry_gallery"
-    if memory:
+    if memory or feedback:
         yield "sam_memory m1 solder"
         yield "scene_memory m1 solder"
         if all_ci:
             yield "scene_cases"
         yield "memory_audit"
         yield "memory_demo"
+    if feedback:
+        yield "feedback m1 solder suite" if all_ci else "feedback m1 solder"
+        if all_ci:
+            yield "feedback_field d0 p0"
+        yield "feedback_points"
+        yield "feedback_audit --all-ci" if all_ci else "feedback_audit"
+        yield "feedback_demo --all-ci" if all_ci else "feedback_demo"
 
 
 def main():
@@ -55,10 +62,15 @@ def main():
         action="store_true",
         help="Add SAM 3 video, soldering, temporal association and English comparisons.",
     )
+    parser.add_argument(
+        "--feedback",
+        action="store_true",
+        help="Run memory, quality-triggered re-inference and paired comparisons.",
+    )
     args = parser.parse_args()
     out = Path(os.environ.get("BANANA_EVAL_OUT", "outputs/geometry"))
     env = dict(os.environ, BANANA_EVAL_OUT=str(out))
-    for stage in stages(args.all_ci, args.memory):
+    for stage in stages(args.all_ci, args.memory, args.feedback):
         print("Running", stage, flush=True)
         subprocess.run(
             [sys.executable, "-u", "-m", *("evals." + stage).split()],

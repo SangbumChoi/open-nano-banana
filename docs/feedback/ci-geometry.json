@@ -1,0 +1,388 @@
+{
+  "small": {
+    "food-ingredients": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.12695,
+      "spots": {
+        "dark topping": true
+      },
+      "errors": []
+    },
+    "subway-cable-lines": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 2.60889,
+      "spots": {
+        "overhead bundle": true,
+        "OCR SOS": true
+      },
+      "errors": []
+    },
+    "jewelry-display": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 0.64844,
+      "spots": {
+        "ring": true,
+        "pendant": true,
+        "earring": true,
+        "OCR acredo": true
+      },
+      "errors": []
+    },
+    "yeonhui-storefront": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 0.68213,
+      "spots": {
+        "cafe sign": true,
+        "OCR KAV\u00c1RNA PRAHA": true
+      },
+      "errors": []
+    },
+    "korean-street-food": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.1582,
+      "spots": {
+        "red rice cakes": false,
+        "dark slices": false,
+        "fried food": true
+      },
+      "errors": []
+    },
+    "car-scratch": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.64502,
+      "spots": {
+        "bumper scuff": false,
+        "wheel arch scuff": true
+      },
+      "errors": []
+    },
+    "traditional-garment": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 0.30029,
+      "spots": {
+        "garment": true,
+        "sleeve": true
+      },
+      "errors": []
+    },
+    "high-contrast-concept-car": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 0.50098,
+      "spots": {
+        "hood": true,
+        "grille": true
+      },
+      "errors": []
+    },
+    "grayscale-city": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 4.06946,
+      "spots": {
+        "column": true,
+        "buildings": true
+      },
+      "errors": []
+    },
+    "soccer-training": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.32764,
+      "spots": {
+        "player": true,
+        "ball in play": true
+      },
+      "errors": []
+    },
+    "manufacturing-line": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.26978,
+      "spots": {
+        "near cap": true,
+        "crowded cap": true,
+        "right cap": true
+      },
+      "errors": []
+    },
+    "top": {
+      "frames": 17,
+      "boxes": 34,
+      "supported": 34,
+      "pairs": 32,
+      "iou_correct": 32,
+      "geometry_correct": 32
+    },
+    "matcha": {
+      "frames": 9,
+      "boxes": 18,
+      "supported": 18,
+      "pairs": 16,
+      "iou_correct": 16,
+      "geometry_correct": 16
+    },
+    "pick": {
+      "frames": 13,
+      "boxes": 26,
+      "supported": 26,
+      "pairs": 24,
+      "iou_correct": 19,
+      "geometry_correct": 17,
+      "iou_wrong": 1,
+      "geometry_wrong": 1
+    },
+    "m1": {
+      "frames": 1310,
+      "boxes": 3301,
+      "supported": 3289,
+      "pairs": 2855,
+      "iou_correct": 2843,
+      "geometry_correct": 2841,
+      "iou_wrong": 25,
+      "geometry_wrong": 21
+    },
+    "d0": {
+      "frames": 8916,
+      "boxes": 57526,
+      "supported": 57482,
+      "pairs": 56906,
+      "iou_correct": 56903,
+      "geometry_correct": 56904,
+      "iou_wrong": 29,
+      "geometry_wrong": 28
+    },
+    "p0": {
+      "frames": 937,
+      "boxes": 130547,
+      "supported": 2574,
+      "pairs": 123141,
+      "iou_correct": 122705,
+      "geometry_correct": 122705,
+      "iou_wrong": 264,
+      "geometry_wrong": 264
+    }
+  },
+  "large": {
+    "food-ingredients": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 2.64062,
+      "spots": {
+        "dark topping": true
+      },
+      "errors": []
+    },
+    "subway-cable-lines": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 3.88074,
+      "spots": {
+        "overhead bundle": true,
+        "OCR SOS": true
+      },
+      "errors": []
+    },
+    "jewelry-display": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 0.41602,
+      "spots": {
+        "ring": true,
+        "pendant": true,
+        "earring": true,
+        "OCR acredo": true
+      },
+      "errors": []
+    },
+    "yeonhui-storefront": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.25928,
+      "spots": {
+        "cafe sign": true,
+        "OCR KAV\u00c1RNA PRAHA": true
+      },
+      "errors": []
+    },
+    "korean-street-food": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.88574,
+      "spots": {
+        "red rice cakes": false,
+        "dark slices": false,
+        "fried food": true
+      },
+      "errors": []
+    },
+    "car-scratch": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 1.83447,
+      "spots": {
+        "bumper scuff": false,
+        "wheel arch scuff": true
+      },
+      "errors": []
+    },
+    "traditional-garment": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 0.46094,
+      "spots": {
+        "garment": true,
+        "sleeve": true
+      },
+      "errors": []
+    },
+    "high-contrast-concept-car": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 0.61426,
+      "spots": {
+        "hood": true,
+        "grille": true
+      },
+      "errors": []
+    },
+    "grayscale-city": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 8.03925,
+      "spots": {
+        "column": true,
+        "buildings": true
+      },
+      "errors": []
+    },
+    "soccer-training": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 2.56497,
+      "spots": {
+        "player": true,
+        "ball in play": true
+      },
+      "errors": []
+    },
+    "manufacturing-line": {
+      "frames": 1,
+      "boxes": 0,
+      "supported": 0,
+      "pairs": 0,
+      "depth_span": 3.12939,
+      "spots": {
+        "near cap": true,
+        "crowded cap": true,
+        "right cap": true
+      },
+      "errors": []
+    },
+    "top": {
+      "frames": 17,
+      "boxes": 34,
+      "supported": 34,
+      "pairs": 32,
+      "iou_correct": 32,
+      "geometry_correct": 32
+    },
+    "matcha": {
+      "frames": 9,
+      "boxes": 18,
+      "supported": 18,
+      "pairs": 16,
+      "iou_correct": 16,
+      "geometry_correct": 16
+    },
+    "pick": {
+      "frames": 13,
+      "boxes": 26,
+      "supported": 26,
+      "pairs": 24,
+      "iou_correct": 19,
+      "geometry_correct": 17,
+      "iou_wrong": 1,
+      "geometry_wrong": 1
+    },
+    "m1": {
+      "frames": 1310,
+      "boxes": 3301,
+      "supported": 3289,
+      "pairs": 2855,
+      "iou_correct": 2843,
+      "geometry_correct": 2839,
+      "iou_wrong": 25,
+      "geometry_wrong": 23
+    },
+    "d0": {
+      "frames": 8916,
+      "boxes": 57526,
+      "supported": 57482,
+      "pairs": 56906,
+      "iou_correct": 56903,
+      "geometry_correct": 56904,
+      "iou_wrong": 29,
+      "geometry_wrong": 28
+    },
+    "p0": {
+      "frames": 937,
+      "boxes": 130547,
+      "supported": 2574,
+      "pairs": 123141,
+      "iou_correct": 122705,
+      "geometry_correct": 122705,
+      "iou_wrong": 264,
+      "geometry_wrong": 264
+    }
+  }
+}

@@ -4,19 +4,69 @@
 
 Turn an image and language query into a small, inspectable task graph. Run task-specific open-weight models locally, pass typed results between tasks, and test whether each model improves real user outcomes. The longer-term research direction is to study how small specialized models and VLMs can compose into broader multimodal and world-model behavior; the current library does not claim to be a world model.
 
-## Runtime flow
+## Execution graph
 
-```text
-image + query
-     ↓
-query planner → validated task DAG → local model adapters
-                                     ↓
-                    typed results / reusable image regions
-                                     ↓
-                           final answer + trace
+[![Interactive, local and offline execution paths](architecture.svg)](architecture.png)
+
+Follow the arrows from the input to one of three entry points. Blue covers the server, teal covers local inference, and purple covers offline evaluation. Arrows show data dependencies. Dashed arrows mark optional gap recovery. Orange arrows show repeated steps and quality decisions. Branches show available paths and do not imply concurrent execution.
+
+- **Studio** uses the [scene endpoints](../backend/studio.py) for component selection, text regions and vector export. The [task API](../backend/main.py) exposes planning and execution separately. The diagram follows `/run` through execution. Use `/plan` to stop after planning.
+- **Python and CLI** call [inference.py](../inference.py) directly. Image questions return an answer immediately. Only the video branch samples frames, grounds targets, applies masks and optionally recovers gaps. See the [inference guide](inference.md).
+- **Offline evaluation** runs through the [pipeline](../evals/geometry_pipeline.py). The [scene tracker](../evals/scene_memory.py) passes mask evidence to the [factory audit](../evals/memory_audit.py). Estimated positions stay out of observed counts. The separate [identity trials](../evals/temporal_memory.py) hide intermediate frames and match anonymous fragments using visible endpoints and their histories.
+- **Playback** reads exported tracks and geometry from the server. The [temporal comparisons](memory/README.md) are offline videos. The [geometry viewer](geometry/README.md) uses its own published assets.
+
+[Editable SVG](architecture.svg) · [PNG](architecture.png)
+
+### Quality feedback
+
+The [scene controller](../evals/feedback.py) handles `inference scene` and
+the scene part of `geometry_pipeline --feedback`. It examines the first
+pass, selects a retry policy, invokes SAM 3 in an isolated session and
+retains only qualifying changes. This is a bounded rule-based controller.
+The local scene command writes masks and a trace. The evaluation command
+also runs two domain-specific feedback paths.
+
+```mermaid
+flowchart TD
+  B[Fresh first pass] --> Q{Quality check}
+  Q -->|Pass| K[Keep original]
+  Q -->|Missing class| C[Contrast and targeted prompts]
+  Q -->|Unstable mask| M[Mirror input and restore coordinates]
+  C --> S[SAM 3 Video retry]
+  M --> S
+  S --> A{Mask and score gates}
+  A -->|Reject| K
+  A -->|Accept| U[Update scene]
+  K --> T[Record decision]
+  U --> T
+  T -->|Next anchor| Q
+  T -->|End of scene| O[Selected scene and trace]
+  B --> F[Factory gaps with visible endpoints]
+  F --> P[SAM 3 point prompts]
+  P --> V{Shape, overlap and confidence}
+  V -->|Pass| E[Estimate only]
+  V -->|Fail| X[Leave gap empty]
+  B --> D[Drone and traffic gaps]
+  D --> R[Mirror and run detector]
+  R --> H[Rebuild tracks in both directions]
+  H --> G{Fewer gaps and stable IDs?}
+  G -->|Yes| Z[Select candidate tracks]
+  G -->|No| K2[Restore baseline tracks]
 ```
 
-The planner should select a minimal task set. The executor validates dependencies, reuses upstream outputs, records per-node time and errors, and skips only tasks whose prerequisites failed. The current planner is deterministic to keep CI reproducible. The planner interface can later host a learned decision model, with its plans scored against the same use-case suite.
+The [factory retry](../evals/feedback_points.py) uses automatically
+projected points and a separate promptable tracker model. The
+[field retry](../evals/feedback_field.py) has a five-percent frame budget.
+See [quality gates and results](feedback/README.md).
+
+### What each loop carries forward
+
+| Return edge | State and stopping condition |
+|---|---|
+| Next edit | Studio recomposes the current layers after a user edit. The user can edit again or export. |
+| Next anchor | [SAM 3 Video](../evals/sam_memory.py) processes every twelfth frame by default plus the final frame. Each block of 12 anchors starts a new model session. |
+| Next interval | [Scene memory](../evals/scene_memory.py) carries the right anchor forward as the next left anchor. The ID bank retains up to 12 observations per track and expires tracks after 90 frames. Forward and backward flow must agree on ID and box IoU ≥ 0.35 to emit an intermediate mask. Missing evidence leaves a gap. |
+| Next cut | [Identity trials](../evals/temporal_memory.py) advance the cut by ten frames for each 20, 30, 40 and 50 frame outage. The audit repeats with a five-frame offset. Each trial scores a fresh assignment. |
 
 ## Initial compact model profile
 

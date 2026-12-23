@@ -132,13 +132,15 @@ def dense(cap, anchors, shape):
         raise ValueError("Missing last anchor")
 
 
-def run(key):
-    anchors = list(map(json.loads, (OUT / f"{key}.sam.jsonl").read_text().splitlines()))
+def run(key, folder=OUT):
+    anchors = list(
+        map(json.loads, (folder / f"{key}.sam.jsonl").read_text().splitlines())
+    )
     cap = cv2.VideoCapture(str(ROOT / "field" / f"{key}.webm"))
     stats = defaultdict(
         lambda: dict(native=set(), memory=set(), sam=0, flow=0, frames=0)
     )
-    with (OUT / f"{key}.scene.jsonl").open("w") as f:
+    with (folder / f"{key}.scene.jsonl").open("w") as f:
         for n, row in enumerate(dense(cap, anchors, SCENES[key][1])):
             if n != row["frame"] or len({o["memory"] for o in row["items"]}) != len(
                 row["items"]
@@ -154,7 +156,7 @@ def run(key):
             print(json.dumps(row), file=f)
     cap.release()
     report = dict(frames=n + 1, anchors=len(anchors), labels=stats)
-    (OUT / f"{key}.scene.json").write_text(json.dumps(report, default=len, indent=2))
+    (folder / f"{key}.scene.json").write_text(json.dumps(report, default=len, indent=2))
     print(json.dumps(report, default=len))
 
 
