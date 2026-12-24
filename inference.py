@@ -76,6 +76,12 @@ def save_video(scene, directory):
     (folder/'review.html').write_text(player({'local': scene}), encoding='utf-8')
 
 
+def infer_scene(path, targets, out, *, stride=12, feedback=True):
+    """SAM 3 scene masks with bounded quality-based retries."""
+    from evals.feedback import infer_scene as run_scene
+    return run_scene(path, targets, out, stride=stride, feedback=feedback)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest='command', required=True)
@@ -91,9 +97,18 @@ def main():
     video.add_argument('--recover-gaps', action='store_true',
                        help='Try one-step optical flow and SAM 3 recovery for missing IDs')
     video.add_argument('--out', type=Path, required=True)
+    scene_cmd = commands.add_parser('scene', help='Segment an image or video with automatic quality retries')
+    scene_cmd.add_argument('path')
+    scene_cmd.add_argument('--target', action='append', required=True)
+    scene_cmd.add_argument('--stride', type=int, default=12)
+    scene_cmd.add_argument('--no-feedback', action='store_true')
+    scene_cmd.add_argument('--out', type=Path, required=True)
     args = cli.parse_args()
     try:
-        if args.command == 'image':
+        if args.command == 'scene':
+            print(json.dumps(infer_scene(args.path, args.target, args.out, stride=args.stride,
+                                         feedback=not args.no_feedback)))
+        elif args.command == 'image':
             print(ask_image(args.path, args.question))
         else:
             scene = track_video(args.path, args.target, start=args.start, duration=args.duration, fps=args.fps,

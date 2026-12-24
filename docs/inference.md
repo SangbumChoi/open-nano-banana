@@ -101,3 +101,39 @@ observed mask. It requires a new SAM 3 mask before reusing an absent ID.
 Recovered items have `recovered="flow+sam3"` and cannot seed another
 recovery. A departing object can still be mistaken for a nearby object.
 The default leaves missed detections absent.
+
+## Automatic scene feedback
+
+Use `scene` for local text-prompted segmentation of an image or a full video.
+This entry point uses SAM 3 Video. The existing `image` and `video` commands
+retain their Molmo3 behavior. Follow the SAM access instructions above.
+
+```sh
+python -m inference scene outputs/field/solder.webm \
+  --target finger --target wire --stride 12 --out outputs/wire-review
+python -m inference scene evals/domain_images/IMG_2942.webp \
+  --target 'rice cake' --target 'sausage slice' --out outputs/food-review
+```
+
+```python
+from inference import infer_scene
+
+report = infer_scene("outputs/field/solder.webm", ["finger", "wire"],
+                     "outputs/wire-review", stride=12, feedback=True)
+print(report["retries"], report["accepted_masks"])
+```
+
+A fresh first pass writes `baseline.jsonl`. Each weak anchor can trigger one
+independent forward pass with changed preprocessing and prompts.
+`decisions.jsonl` records the action, requested classes, scores for changes
+and accept/keep decisions. Use `--no-feedback` or `feedback=False` to disable
+retries. Use a different output directory to preserve a prior run.
+
+`scene.jsonl` contains one row per decoded frame with `shape` in height,
+width order. Boxes use x, y, width and height in that resized coordinate
+system. The mask is a base64 PNG cropped to its box. Videos include
+temporal IDs and a `kind` of `sam` or `flow`. A retry carries
+`origin: "retry"`. Flow is estimated from adjacent anchors in both directions.
+Set stride to 1 for direct inference on every frame. This is an offline
+two-pass workflow and can use future frames. The dedicated factory and
+aerial evaluation policies are described in the [feedback report](feedback/README.md).

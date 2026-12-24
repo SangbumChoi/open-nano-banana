@@ -117,7 +117,7 @@ def repair(rows, tracks, candidates, masks, vectors, patterns, scene):
     return dict(stats)
 
 
-def main():
+def main(folder=OUT, points=None):
     def read(name):
         return json.loads((OUT / name).read_text())
 
@@ -134,7 +134,7 @@ def main():
     if baseline["joins"]:
         raise ValueError("Use segment-to-ID mapping before repairing joined baselines")
     tracks = gallery(rows, candidates, vectors, patterns)
-    scene = list(map(json.loads, (OUT / "m1.scene.jsonl").read_text().splitlines()))
+    scene = list(map(json.loads, (folder / "m1.scene.jsonl").read_text().splitlines()))
     from evals.endpoint_motion import Registration
 
     register = Registration()
@@ -143,16 +143,25 @@ def main():
         shifted_occlusion=trials(tracks, 5, register),
     )
     report["added"] = repair(rows, tracks, candidates, masks, vectors, patterns, scene)
+    if points is not None:
+        from evals.feedback_points import restore
+
+        if any(row["frame"] != n for n, row in enumerate(points)):
+            raise ValueError("Misaligned point-prompt results")
+        report["added"]["sam_point"] = restore(rows, (x["main"] for x in points))
+        report["point_calls"] = [sum(x["calls"][i] for x in points) for i in (0, 1)]
     report["missing"] = (
         baseline["missing"] - baseline["estimated"] - sum(report["added"].values())
     )
     report["counts"] = check_counts(rows)
-    with gzip.open(OUT / "memory.jsonl.gz", "wt") as f:
+    with gzip.open(folder / "memory.jsonl.gz", "wt") as f:
         for row in rows:
             print(json.dumps(row), file=f)
     held, _ = verify(hidden, vectors, masks)
     ht = gallery(held, hidden, vectors, patterns)
     repair(held, ht, hidden, masks, vectors, patterns, scene)
+    if points is not None:
+        restore(held, (x["hidden"] for x in points))
     check_counts(held)
     audit = Counter()
     for n in range(5, len(rows) - 1, 5):
@@ -166,7 +175,7 @@ def main():
                     audit["proposed"] += 1
                     audit["iou50"] += int(iou(x["box"], y["box"]) >= 0.5)
     report["dropout"] = dict(audit)
-    (OUT / "memory.json").write_text(json.dumps(report, indent=2))
+    (folder / "memory.json").write_text(json.dumps(report, indent=2))
     for name in ("occlusion", "shifted_occlusion"):
         for val in report[name].values():
             del val["links"]

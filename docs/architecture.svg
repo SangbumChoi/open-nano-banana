@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2120" height="1110" viewBox="0 0 2120 1110" role="img" aria-labelledby="title desc"><title id="title">Open Nano Banana execution graph</title><desc id="desc">Directed dependencies from media through Studio, Python or offline evaluation. Orange arrows show quality review and repeat edits, video anchors, flow intervals and occlusion tests. Only direct observations feed counts. Scene masks help repair visible gaps but never enter blank-window identity trials.</desc><defs>
+<marker id="m0" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#243750"/></marker>
+<marker id="m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#215cb1"/></marker>
+<marker id="m2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#007669"/></marker>
+<marker id="m3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#6946ac"/></marker>
+<marker id="m4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#b44612"/></marker>
+</defs><rect width="2120" height="1110" fill="#f8fafc"/><g font-family="Arial, Helvetica, sans-serif">
+<text x="37" y="53" text-anchor="start" fill="#215cb1" font-size="18" font-weight="700">OPEN NANO BANANA</text>
+<text x="35" y="103" text-anchor="start" fill="#243750" font-size="44" font-weight="700">Execution graph</text>
+<path d="M1170 82h54" stroke="#243750" stroke-width="2"  marker-end="url(#m0)"/>
+<text x="1237" y="88" text-anchor="start" fill="#243750" font-size="18" font-weight="400">Data flow</text>
+<path d="M1350 82h54" stroke="#243750" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m0)"/>
+<text x="1417" y="88" text-anchor="start" fill="#243750" font-size="18" font-weight="400">Optional step</text>
+<path id="loop-legend" d="M1580 91h28a10 10 0 0 0 0 -20h-24" fill="none" stroke="#b44612" stroke-width="3" marker-end="url(#m4)"/>
+<text x="1744" y="87" text-anchor="middle" fill="#b44612" font-size="17" font-weight="700">Repeat or review</text>
+<path id="loop-edit" d="M339 863H440Q462 863 462 841V833Q462 813 442 813H322Q300 813 300 791V756" fill="none" stroke="#b44612" stroke-width="3" marker-end="url(#m4)"/>
+<text x="395" y="802" text-anchor="middle" fill="#b44612" font-size="17" font-weight="700">Next edit</text>
+<path id="loop-sam-to-gate" d="M1669 415H1742" fill="none" stroke="#b44612" stroke-width="3" marker-end="url(#m4)"/>
+<text x="1983" y="493" text-anchor="middle" fill="#b44612" font-size="17" font-weight="700">Retry if weak</text>
+<path id="loop-gate-to-memory" d="M1760 455Q1760 490 1720 490H1594Q1564 490 1564 522" fill="none" stroke="#b44612" stroke-width="3" marker-end="url(#m4)"/>
+<text x="1630" y="480" text-anchor="middle" fill="#b44612" font-size="17" font-weight="700">Pass</text>
+<path id="loop-compare-to-memory" d="M1745 863H1721Q1700 863 1700 842V585Q1700 565 1672 565" fill="none" stroke="#b44612" stroke-width="3" marker-end="url(#m4)"/>
+<text x="1996" y="940" text-anchor="middle" fill="#b44612" font-size="17" font-weight="700">Record choice</text>
+<path d="M1904 307C1904 354 1564 316 1564 372" stroke="#007669" stroke-width="2.6" fill="none" marker-end="url(#m2)"/>
+<path d="M939 267Q1030 267 1030 192H1860Q1904 192 1904 224" stroke="#007669" stroke-width="2.6" fill="none" marker-end="url(#m2)"/>
+<path id="loop-interval" d="M1480 673V607" fill="none" stroke="#b44612" stroke-width="3" marker-end="url(#m4)"/>
+<text x="1618" y="644" text-anchor="middle" fill="#b44612" font-size="17" font-weight="700">Next pair</text>
+<path id="loop-trial" d="M1110 883H1050Q1028 883 1028 861V859Q1028 843 1044 843H1107" fill="none" stroke="#b44612" stroke-width="3" marker-end="url(#m4)"/>
+<text x="1062" y="828" text-anchor="middle" fill="#b44612" font-size="17" font-weight="700">Next cut</text>
+<path id="root-to-server" d="M760 153 C760 199.5 310 177.5 310 224" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="root-to-local" d="M850 153 C850 199.5 790 177.5 790 224" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="root-to-eval" d="M940 153 C940 199.5 1325 177.5 1325 224" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="server-to-scene" d="M255 307 C255 350.5 200 328.5 200 372" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="server-to-plan" d="M365 307 C365 350.5 476 328.5 476 372" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="scene-to-mask" d="M150 455 C150 499.5 108 477.5 108 522" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="scene-to-ocr" d="M250 455 C250 499.5 298 477.5 298 522" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="mask-to-layers" d="M108 605 C108 648.5 145 626.5 145 670" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="ocr-to-layers" d="M298 605 C298 648.5 255 626.5 255 670" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="layers-to-edit" d="M200 753 C200 797.5 200 775.5 200 820" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="edit-to-svg" d="M200 903 C200 946.0 200 924.0 200 967" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="plan-to-exec" d="M476 455 C476 499.5 496 477.5 496 522" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="exec-to-trace" d="M496 605 C496 648.5 496 626.5 496 670" fill="none" stroke="#215cb1" stroke-width="2.6"  marker-end="url(#m1)"/>
+<path id="local-to-img" d="M742 307 C742 350.5 702 328.5 702 372" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="local-to-video" d="M838 307 C838 350.5 886 328.5 886 372" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="img-to-molmo" d="M702 455 C702 499.5 735 477.5 735 522" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="video-to-molmo" d="M886 455 C886 499.5 845 477.5 845 522" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="molmo-to-answer" d="M742 605 C742 648.5 703 626.5 703 670" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="molmo-to-segment" d="M838 605 C838 648.5 886 626.5 886 670" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="segment-to-recover" d="M916 753 C916 797.5 872 775.5 872 820" fill="none" stroke="#007669" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m2)"/>
+<path id="recover-to-review" d="M872 903 C872 946.0 845 924.0 845 967" fill="none" stroke="#007669" stroke-width="2.6" stroke-dasharray="7 6" marker-end="url(#m2)"/>
+<path id="segment-to-review" d="M826 753 C826 790 730 776 730 843 V967" fill="none" stroke="#007669" stroke-width="2.6"  marker-end="url(#m2)"/>
+<path id="eval-to-detect" d="M1225 307 C1225 350.5 1110 328.5 1110 372" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="eval-to-geo" d="M1325 307 C1325 350.5 1332 328.5 1332 372" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="eval-to-sam" d="M1425 307 C1425 350.5 1564 328.5 1564 372" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="detect-to-tracks" d="M1110 455 C1110 499.5 1110 477.5 1110 522" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="memory-to-sceneout" d="M1564 605 C1564 648.5 1564 626.5 1564 670" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="geo-to-bank" d="M1332 455 C1332 573.5 1377 551.5 1377 670" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="tracks-to-bank" d="M1158 605 C1158 648.5 1284 626.5 1284 670" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="tracks-to-count" d="M1075 605 C1075 648.5 1110 626.5 1110 670" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="bank-to-trials" d="M1286 753 C1286 797.5 1230 775.5 1230 820" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="bank-to-repair" d="M1378 753 C1378 797.5 1455 775.5 1455 820" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="sceneout-to-repair" d="M1564 753 C1564 797.5 1560 775.5 1560 820" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="trials-to-audit" d="M1230 903 C1230 946.0 1230 924.0 1230 967" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="repair-to-demo" d="M1510 903 C1510 946.0 1510 924.0 1510 967" fill="none" stroke="#6946ac" stroke-width="2.6"  marker-end="url(#m3)"/>
+<path id="gate-to-policy" d="M1904 455 C1904 499.5 1904 477.5 1904 522" fill="none" stroke="#b44612" stroke-width="2.6"  marker-end="url(#m4)"/>
+<path id="policy-to-retry" d="M1904 605 C1904 648.5 1904 626.5 1904 670" fill="none" stroke="#b44612" stroke-width="2.6"  marker-end="url(#m4)"/>
+<path id="retry-to-compare" d="M1904 753 C1904 797.5 1904 775.5 1904 820" fill="none" stroke="#b44612" stroke-width="2.6"  marker-end="url(#m4)"/>
+<path id="compare-to-log" d="M1904 903 C1904 946.0 1904 924.0 1904 967" fill="none" stroke="#b44612" stroke-width="2.6"  marker-end="url(#m4)"/>
+<g id="root"><rect x="655" y="73" width="390" height="80" rx="13" fill="#243750" stroke="#243750" stroke-width="2"/>
+<text x="850" y="109" text-anchor="middle" fill="white" font-size="21" font-weight="700">Image or video</text>
+<text x="850" y="135" text-anchor="middle" fill="white" font-size="17" font-weight="400">Question, targets or evaluation case</text>
+</g>
+<g id="server"><rect x="160" y="227" width="300" height="80" rx="13" fill="#215cb1" stroke="#215cb1" stroke-width="2"/>
+<text x="310" y="263" text-anchor="middle" fill="white" font-size="21" font-weight="700">Studio + FastAPI</text>
+<text x="310" y="289" text-anchor="middle" fill="white" font-size="17" font-weight="400">Interactive image requests</text>
+</g>
+<g id="local"><rect x="645" y="227" width="290" height="80" rx="13" fill="#007669" stroke="#007669" stroke-width="2"/>
+<text x="790" y="263" text-anchor="middle" fill="white" font-size="21" font-weight="700">Python SDK / CLI</text>
+<text x="790" y="289" text-anchor="middle" fill="white" font-size="17" font-weight="400">Local inference.py</text>
+</g>
+<g id="eval"><rect x="1149" y="227" width="352" height="80" rx="13" fill="#6946ac" stroke="#6946ac" stroke-width="2"/>
+<text x="1325" y="263" text-anchor="middle" fill="white" font-size="21" font-weight="700">Offline evaluation</text>
+<text x="1325" y="289" text-anchor="middle" fill="white" font-size="17" font-weight="400">--all-ci --feedback</text>
+</g>
+<g id="scene"><rect x="68" y="375" width="264" height="80" rx="13" fill="white" stroke="#215cb1" stroke-width="1.4"/>
+<text x="200" y="411" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Import scene</text>
+<text x="200" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">/studio/import</text>
+</g>
+<g id="plan"><rect x="367" y="375" width="218" height="80" rx="13" fill="white" stroke="#215cb1" stroke-width="1.4"/>
+<text x="476" y="411" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Plan tasks</text>
+<text x="476" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">/plan · /run</text>
+</g>
+<g id="mask"><rect x="21" y="525" width="174" height="80" rx="13" fill="white" stroke="#215cb1" stroke-width="1.4"/>
+<text x="108" y="561" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Objects</text>
+<text x="108" y="587" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Masks + boxes</text>
+</g>
+<g id="ocr"><rect x="211" y="525" width="174" height="80" rx="13" fill="white" stroke="#215cb1" stroke-width="1.4"/>
+<text x="298" y="561" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Text</text>
+<text x="298" y="587" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">OCR + layout</text>
+</g>
+<g id="exec"><rect x="398" y="525" width="196" height="80" rx="13" fill="white" stroke="#215cb1" stroke-width="1.4"/>
+<text x="496" y="561" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Execute DAG</text>
+<text x="496" y="587" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Local adapters</text>
+</g>
+<g id="layers"><rect x="61" y="673" width="278" height="80" rx="13" fill="white" stroke="#215cb1" stroke-width="1.4"/>
+<text x="200" y="709" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Compose layers</text>
+<text x="200" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Objects, text, background</text>
+</g>
+<g id="edit"><rect x="61" y="823" width="278" height="80" rx="13" fill="white" stroke="#215cb1" stroke-width="1.4"/>
+<text x="200" y="859" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Edit selection</text>
+<text x="200" y="885" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Move, recolor or fill</text>
+</g>
+<g id="svg"><rect x="61" y="970" width="278" height="80" rx="28" fill="#e3efff" stroke="#215cb1" stroke-width="2"/>
+<text x="200" y="1006" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">Layered SVG</text>
+<text x="200" y="1032" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Bézier paths</text>
+</g>
+<g id="trace"><rect x="398" y="673" width="196" height="80" rx="28" fill="#e3efff" stroke="#215cb1" stroke-width="2"/>
+<text x="496" y="709" text-anchor="middle" fill="#215cb1" font-size="21" font-weight="700">API response</text>
+<text x="496" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Results + trace</text>
+</g>
+<g id="img"><rect x="628" y="375" width="148" height="80" rx="13" fill="white" stroke="#007669" stroke-width="1.4"/>
+<text x="702" y="411" text-anchor="middle" fill="#007669" font-size="21" font-weight="700">Image</text>
+<text x="702" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Question</text>
+</g>
+<g id="video"><rect x="796" y="375" width="180" height="80" rx="13" fill="white" stroke="#007669" stroke-width="1.4"/>
+<text x="886" y="411" text-anchor="middle" fill="#007669" font-size="21" font-weight="700">Video</text>
+<text x="886" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Sample frames</text>
+</g>
+<g id="molmo"><rect x="658" y="525" width="264" height="80" rx="13" fill="white" stroke="#007669" stroke-width="1.4"/>
+<text x="790" y="561" text-anchor="middle" fill="#007669" font-size="21" font-weight="700">Molmo3-4B</text>
+<text x="790" y="587" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Answer or ground targets</text>
+</g>
+<g id="answer"><rect x="631" y="673" width="144" height="80" rx="28" fill="#dbf5ee" stroke="#007669" stroke-width="2"/>
+<text x="703" y="709" text-anchor="middle" fill="#007669" font-size="21" font-weight="700">Answer</text>
+<text x="703" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Text</text>
+</g>
+<g id="segment"><rect x="794" y="673" width="184" height="80" rx="13" fill="white" stroke="#007669" stroke-width="1.4"/>
+<text x="886" y="709" text-anchor="middle" fill="#007669" font-size="21" font-weight="700">SAM 3</text>
+<text x="886" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Target masks</text>
+</g>
+<g id="recover"><rect x="766" y="823" width="212" height="80" rx="13" fill="white" stroke="#007669" stroke-width="1.4"/>
+<text x="872" y="859" text-anchor="middle" fill="#007669" font-size="21" font-weight="700">Recover gaps</text>
+<text x="872" y="885" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Optional</text>
+</g>
+<g id="review"><rect x="640" y="970" width="300" height="80" rx="28" fill="#dbf5ee" stroke="#007669" stroke-width="2"/>
+<text x="790" y="1006" text-anchor="middle" fill="#007669" font-size="21" font-weight="700">Video review</text>
+<text x="790" y="1032" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">tracks.json + review.html</text>
+</g>
+<g id="detect"><rect x="1010" y="375" width="200" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1110" y="411" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Detectors</text>
+<text x="1110" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Factory, drones, cars</text>
+</g>
+<g id="geo"><rect x="1226" y="375" width="212" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1332" y="411" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Geometry</text>
+<text x="1332" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">DA3 + RGB normals</text>
+</g>
+<g id="sam"><rect x="1459" y="375" width="210" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1564" y="411" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">SAM 3 Video</text>
+<text x="1564" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Scene prompts</text>
+</g>
+<g id="tracks"><rect x="1010" y="525" width="200" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1110" y="561" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Track objects</text>
+<text x="1110" y="587" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Field gap checks</text>
+</g>
+<g id="bank"><rect x="1224" y="673" width="216" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1332" y="709" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Factory gallery</text>
+<text x="1332" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">SigLIP 2 + geometry</text>
+</g>
+<g id="memory"><rect x="1459" y="525" width="210" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1564" y="561" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Video memory</text>
+<text x="1564" y="587" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Update ID history</text>
+</g>
+<g id="sceneout"><rect x="1459" y="673" width="210" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1564" y="709" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Verify flow</text>
+<text x="1564" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Match ID + IoU ≥ 0.35</text>
+</g>
+<g id="count"><rect x="1010" y="673" width="200" height="80" rx="28" fill="#eee7ff" stroke="#6946ac" stroke-width="2"/>
+<text x="1110" y="709" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Count audit</text>
+<text x="1110" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Observations only</text>
+</g>
+<g id="trials"><rect x="1110" y="823" width="240" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1230" y="859" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Test long absences</text>
+<text x="1230" y="885" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">20, 30, 40, 50 frames</text>
+</g>
+<g id="repair"><rect x="1383" y="823" width="254" height="80" rx="13" fill="white" stroke="#6946ac" stroke-width="1.4"/>
+<text x="1510" y="859" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Repair visible gaps</text>
+<text x="1510" y="885" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Scene + point prompts</text>
+</g>
+<g id="audit"><rect x="1110" y="970" width="240" height="80" rx="28" fill="#eee7ff" stroke="#6946ac" stroke-width="2"/>
+<text x="1230" y="1006" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Re-ID metrics</text>
+<text x="1230" y="1032" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Correct + wrong links</text>
+</g>
+<g id="demo"><rect x="1383" y="970" width="254" height="80" rx="28" fill="#eee7ff" stroke="#6946ac" stroke-width="2"/>
+<text x="1510" y="1006" text-anchor="middle" fill="#6946ac" font-size="21" font-weight="700">Recovery report</text>
+<text x="1510" y="1032" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Estimates + video demos</text>
+</g>
+<g id="gate"><rect x="1745" y="375" width="318" height="80" rx="13" fill="white" stroke="#b44612" stroke-width="1.4"/>
+<text x="1904" y="411" text-anchor="middle" fill="#b44612" font-size="21" font-weight="700">Check masks</text>
+<text x="1904" y="437" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Missing, weak or unstable?</text>
+</g>
+<g id="policy"><rect x="1745" y="525" width="318" height="80" rx="13" fill="white" stroke="#b44612" stroke-width="1.4"/>
+<text x="1904" y="561" text-anchor="middle" fill="#b44612" font-size="21" font-weight="700">Select a retry</text>
+<text x="1904" y="587" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Contrast + prompt or mirror</text>
+</g>
+<g id="retry"><rect x="1745" y="673" width="318" height="80" rx="13" fill="white" stroke="#b44612" stroke-width="1.4"/>
+<text x="1904" y="709" text-anchor="middle" fill="#b44612" font-size="21" font-weight="700">Re-run SAM 3</text>
+<text x="1904" y="735" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">One independent session</text>
+</g>
+<g id="compare"><rect x="1745" y="823" width="318" height="80" rx="13" fill="white" stroke="#b44612" stroke-width="1.4"/>
+<text x="1904" y="859" text-anchor="middle" fill="#b44612" font-size="21" font-weight="700">Compare candidates</text>
+<text x="1904" y="885" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Confidence + box agreement</text>
+</g>
+<g id="log"><rect x="1745" y="970" width="318" height="80" rx="28" fill="#ffeadc" stroke="#b44612" stroke-width="2"/>
+<text x="1904" y="1006" text-anchor="middle" fill="#b44612" font-size="21" font-weight="700">Decision trace</text>
+<text x="1904" y="1032" text-anchor="middle" fill="#384f66" font-size="17" font-weight="400">Keep original or accept retry</text>
+</g>
+<g id="sdk"><rect x="1745" y="227" width="318" height="80" rx="13" fill="#007669" stroke="#007669" stroke-width="2"/>
+<text x="1904" y="263" text-anchor="middle" fill="white" font-size="21" font-weight="700">SDK / CLI · scene</text>
+<text x="1904" y="289" text-anchor="middle" fill="white" font-size="17" font-weight="400">Photo or full video</text>
+</g>
+</g></svg>
